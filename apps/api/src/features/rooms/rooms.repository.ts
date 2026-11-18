@@ -1,8 +1,8 @@
 import { DatabaseError, type PoolClient } from 'pg';
 import { pg } from '../../lib/pg.js';
 import { AppError } from '../../errors/AppError.js';
-import { toRoomDomain } from '../../utils/mappers.js';
-import type { RoomDomain, RoomRow } from './rooms.types.js';
+import { toRoomDomain, toRoomListItemDomain } from '../../utils/mappers.js';
+import type { RoomDomain, RoomListItemDomain, RoomListRow, RoomRow } from './rooms.types.js';
 
 const ROOM_COLUMNS =
   'id, room_name, meeting_url, owner_id, invite_code, created_at::text AS created_at';
@@ -52,6 +52,27 @@ class Room {
     ]);
 
     return room.rows[0] ? toRoomDomain(room.rows[0]) : null;
+  }
+
+  /** Rooms the user is a member of (owners are members too), newest first. */
+  async findAllForUser(userId: string, client?: PoolClient): Promise<RoomListItemDomain[]> {
+    const executor = client ?? pg;
+    const rooms = await executor.query<RoomListRow>(
+      `
+        SELECT r.id, r.room_name, r.meeting_url, r.owner_id, r.invite_code,
+               r.created_at::text AS created_at,
+               u.first_name AS owner_first_name, u.last_name AS owner_last_name,
+               (SELECT COUNT(*)::int FROM room_members c WHERE c.room_id = r.id) AS members_count
+        FROM room_members m
+        JOIN rooms r ON r.id = m.room_id
+        JOIN users u ON u.id = r.owner_id
+        WHERE m.user_id = $1
+        ORDER BY r.id DESC;
+      `,
+      [userId],
+    );
+
+    return rooms.rows.map(toRoomListItemDomain);
   }
 
   async addMember(roomId: string, userId: string, client?: PoolClient) {

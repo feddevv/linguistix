@@ -62,3 +62,7 @@ export async function addMember(
 
   return { ...room, memberIds };
 }
+
+export async function listRooms(userId: string) {
+  return RoomRepo.findAllForUser(userId);
+}

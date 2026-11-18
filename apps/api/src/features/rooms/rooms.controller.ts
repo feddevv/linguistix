@@ -3,9 +3,11 @@ import type {
   AddRoomMemberInput,
   CreateRoomInput,
   RoomIdParams,
+  RoomListItemDTO,
   RoomResponseDTO,
+  RoomsListResponseDTO,
 } from '@repo/shared';
-import type { RoomDomain } from './rooms.types.js';
+import type { RoomDomain, RoomListItemDomain } from './rooms.types.js';
 import * as roomsService from './rooms.service.js';
 
 function toRoomResponse(room: RoomDomain & { memberIds: string[] }): RoomResponseDTO {
@@ -20,6 +22,28 @@ function toRoomResponse(room: RoomDomain & { memberIds: string[] }): RoomRespons
       memberIds: room.memberIds,
     },
   };
+}
+
+function toRoomListItem(room: RoomListItemDomain, userId: string): RoomListItemDTO {
+  const isOwner = room.ownerId === userId;
+
+  return {
+    id: room.id,
+    roomName: room.roomName,
+    meetingUrl: room.meetingUrl,
+    inviteCode: isOwner ? room.inviteCode : null,
+    createdAt: room.createdAt,
+    myRole: isOwner ? 'owner' : 'member',
+    membersCount: room.membersCount,
+    owner: room.owner,
+  };
+}
+
+export async function listRooms(req: Request, res: Response<RoomsListResponseDTO>) {
+  const userId = req.user!.id;
+  const rooms = await roomsService.listRooms(userId);
+
+  res.status(200).json({ rooms: rooms.map((room) => toRoomListItem(room, userId)) });
 }
 
 export async function createRoom(

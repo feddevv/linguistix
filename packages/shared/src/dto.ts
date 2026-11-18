@@ -46,6 +46,25 @@ export interface RoomResponseDTO {
   };
 }
 
+export type RoomRole = 'owner' | 'member';
+export interface RoomListItemDTO {
+  id: string;
+  roomName: string;
+  meetingUrl: string | null;
+  inviteCode: string | null;
+  createdAt: string;
+  myRole: RoomRole;
+  membersCount: number;
+  owner: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+}
+export interface RoomsListResponseDTO {
+  rooms: RoomListItemDTO[];
+}
+
 export type ErrorCode =
   | 'SERVER_ERROR'
   | 'EMAIL_IN_USE'

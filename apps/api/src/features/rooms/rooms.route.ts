@@ -6,6 +6,8 @@ import * as roomsController from './rooms.controller.js';
 
 export const router: Router = Router();
 
+router.get('/rooms', requireAuth, roomsController.listRooms);
+
 router.post(
   '/rooms',
   requireAuth,

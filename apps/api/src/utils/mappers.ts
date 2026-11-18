@@ -1,5 +1,10 @@
 import type { UserDomain, UserRow } from '../features/user/user.types.js';
-import type { RoomDomain, RoomRow } from '../features/rooms/rooms.types.js';
+import type {
+  RoomDomain,
+  RoomListItemDomain,
+  RoomListRow,
+  RoomRow,
+} from '../features/rooms/rooms.types.js';
 
 export function toUserDomain(data: UserRow): UserDomain {
   return {
@@ -27,5 +32,17 @@ export function toRoomDomain(data: RoomRow): RoomDomain {
     ownerId: data.owner_id,
     inviteCode: data.invite_code,
     createdAt: data.created_at,
+  };
+}
+
+export function toRoomListItemDomain(data: RoomListRow): RoomListItemDomain {
+  return {
+    ...toRoomDomain(data),
+    owner: {
+      id: data.owner_id,
+      firstName: data.owner_first_name,
+      lastName: data.owner_last_name,
+    },
+    membersCount: data.members_count,
   };
 }
