@@ -745,6 +745,35 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   /api/rooms:
+    get:
+      tags: [Rooms]
+      operationId: listRooms
+      security:
+        - accessTokenCookie: []
+      summary: List my rooms
+      description: |
+        Returns every room the authenticated user is a member of, newest first.
+
+        - Requires a valid `accessToken` cookie. A missing cookie gets `401`
+          `UNAUTHORIZED`; an invalid or expired token gets `401` `INVALID_TOKEN`.
+        - Available to any role.
+        - Owners are members of their own rooms, so owned rooms are included
+          with `myRole: owner`; every other room has `myRole: member`.
+        - `membersCount` includes the owner.
+        - `inviteCode` is only returned to the owner; members get `null`.
+        - No pagination: all rooms are returned. A user with no rooms gets an
+          empty array.
+        - **Throttling:** only the global limit applies.
+      responses:
+        '200':
+          $ref: '#/components/responses/ListRoomsSuccess'
+        '401':
+          $ref: '#/components/responses/AccessUnauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
     post:
       tags: [Rooms]
       operationId: createRoom
@@ -1320,6 +1349,68 @@ components:
         room:
           $ref: '#/components/schemas/RoomDTO'
 
+    RoomListItemDTO:
+      type: object
+      description: A room as seen by the authenticated user in the room list.
+      required: [id, roomName, meetingUrl, inviteCode, createdAt, myRole, membersCount, owner]
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/RoomId'
+        roomName:
+          $ref: '#/components/schemas/RoomName'
+        meetingUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: Link to the room's video meeting, or `null` if none was given.
+          example: https://meet.example.com/abc-defg-hij
+        inviteCode:
+          type: string
+          nullable: true
+          description: |
+            The room's invite code (8 lowercase hex characters). Only returned
+            to the owner; `null` for members.
+          pattern: '^[0-9a-f]{8}$'
+          example: 3f9a1c7e
+        createdAt:
+          type: string
+          format: date
+          description: Creation date (`YYYY-MM-DD`, server time zone).
+          example: '2026-11-16'
+        myRole:
+          type: string
+          enum: [owner, member]
+          description: The authenticated user's relation to the room.
+          example: owner
+        membersCount:
+          type: integer
+          minimum: 1
+          description: Number of members, including the owner.
+          example: 3
+        owner:
+          type: object
+          required: [id, firstName, lastName]
+          additionalProperties: false
+          properties:
+            id:
+              $ref: '#/components/schemas/UserId'
+            firstName:
+              $ref: '#/components/schemas/FirstName'
+            lastName:
+              $ref: '#/components/schemas/LastName'
+
+    RoomsListResponse:
+      type: object
+      description: The authenticated user's rooms, newest first.
+      required: [rooms]
+      additionalProperties: false
+      properties:
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomListItemDTO'
+
   requestBodies:
     CreateRoomRequest:
       required: true
@@ -1448,6 +1539,37 @@ components:
       example: 42
 
   responses:
+    ListRoomsSuccess:
+      description: The user's rooms. No cookies are set.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RoomsListResponse'
+          example:
+            rooms:
+              - id: 0199c4b1-2d4e-7f10-8a3c-5e9d7b2c1a61
+                roomName: Speaking club
+                meetingUrl: null
+                inviteCode: null
+                createdAt: '2026-11-17'
+                myRole: member
+                membersCount: 5
+                owner:
+                  id: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f09
+                  firstName: Grace
+                  lastName: Hopper
+              - id: 0199c4b1-2d4e-7f10-8a3c-5e9d7b2c1a60
+                roomName: B2 English
+                meetingUrl: https://meet.example.com/abc-defg-hij
+                inviteCode: 3f9a1c7e
+                createdAt: '2026-11-16'
+                myRole: owner
+                membersCount: 2
+                owner:
+                  id: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f07
+                  firstName: Ada
+                  lastName: Lovelace
+
     CreateRoomSuccess:
       description: The room was created. No cookies are set.
       content:
