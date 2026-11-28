@@ -68,7 +68,7 @@ class Room {
         SELECT 
           r.id, r.room_name, r.meeting_url, r.owner_id, r.invite_code,
               r.created_at::text AS created_at,
-          l.id AS lesson_id, l.scheduled_at::text AS scheduled, l.ends_at::text AS ends_at,
+          l.id AS lesson_id, l.scheduled_at::text AS scheduled_at, l.ends_at::text AS ends_at,
           u.first_name AS owner_first_name, u.last_name AS owner_last_name,
           (SELECT COUNT(*) FROM lessons WHERE room_id = $1) AS lessons_count,
           (SELECT COUNT(*) FROM assignments WHERE room_id = $1) AS assignments_count
