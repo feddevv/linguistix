@@ -46,6 +46,31 @@ export interface RoomResponseDTO {
   };
 }
 
+export interface RoomDetailedResponseDTO {
+  room: {
+    id: string;
+    roomName: string;
+    meetingUrl: string | null;
+    ownerId: string;
+    inviteCode: string;
+    createdAt: string;
+    myRole: RoomRole;
+    owner: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    };
+    membersCount: number;
+    lessonsCount: number;
+    assignmentsCount: number;
+    nextLesson: {
+      lessonId: number;
+      scheduledAt: string;
+      endsAt: string;
+    };
+  };
+}
+
 export type RoomRole = 'owner' | 'member';
 export interface RoomListItemDTO {
   id: string;

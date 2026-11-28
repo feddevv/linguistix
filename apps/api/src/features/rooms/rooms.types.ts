@@ -30,3 +30,30 @@ export interface RoomListItemDomain extends RoomDomain {
   };
   membersCount: number;
 }
+
+export interface RoomDetailedRow extends RoomRow {
+  owner_first_name: string;
+  owner_last_name: string;
+  members_count: number;
+  lessons_count: number;
+  assignments_count: number;
+  lesson_id: number;
+  scheduled_at: string;
+  ends_at: string;
+}
+
+export interface RoomDetailedDomain extends RoomDomain {
+  owner: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  membersCount: number;
+  lessonsCount: number;
+  assignmentsCount: number;
+  nextLesson: {
+    lessonId: number;
+    scheduledAt: string;
+    endsAt: string;
+  };
+}

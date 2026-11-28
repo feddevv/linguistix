@@ -8,6 +8,13 @@ export const router: Router = Router();
 
 router.get('/rooms', requireAuth, roomsController.listRooms);
 
+router.get(
+  '/rooms/:id',
+  requireAuth,
+  validate({ params: roomIdParamsSchema }),
+  roomsController.getRoom,
+);
+
 router.post(
   '/rooms',
   requireAuth,
