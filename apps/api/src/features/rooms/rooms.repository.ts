@@ -75,8 +75,8 @@ class Room {
         FROM rooms r
         LEFT JOIN LATERAL (
           SELECT * FROM lessons l
-          WHERE r.id = $1 AND l.scheduled_at > NOW()
-          ORDER BY l.scheduled_at DESC
+          WHERE l.room_id = r.id AND l.scheduled_at > NOW()
+          ORDER BY l.scheduled_at ASC
           LIMIT 1
         ) l ON true
         JOIN users u ON r.owner_id = u.id
