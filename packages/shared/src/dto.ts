@@ -46,6 +46,50 @@ export interface RoomResponseDTO {
   };
 }
 
+export interface RoomDetailedResponseDTO {
+  room: {
+    id: string;
+    roomName: string;
+    meetingUrl: string | null;
+    ownerId: string;
+    inviteCode: string | null;
+    createdAt: string;
+    myRole: RoomRole;
+    owner: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    };
+    membersCount: number;
+    lessonsCount: number;
+    assignmentsCount: number;
+    nextLesson: {
+      lessonId: string;
+      scheduledAt: string;
+      endsAt: string;
+    } | null;
+  };
+}
+
+export type RoomRole = 'owner' | 'member';
+export interface RoomListItemDTO {
+  id: string;
+  roomName: string;
+  meetingUrl: string | null;
+  inviteCode: string | null;
+  createdAt: string;
+  myRole: RoomRole;
+  membersCount: number;
+  owner: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+}
+export interface RoomsListResponseDTO {
+  rooms: RoomListItemDTO[];
+}
+
 export type ErrorCode =
   | 'SERVER_ERROR'
   | 'EMAIL_IN_USE'

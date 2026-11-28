@@ -1,4 +1,4 @@
-import type { AddRoomMemberInput, CreateRoomInput } from '@repo/shared';
+import type { AddRoomMemberInput, CreateRoomInput, RoomRole } from '@repo/shared';
 import { AppError } from '../../errors/AppError.js';
 import { pg } from '../../lib/pg.js';
 import { RoomRepo } from './rooms.repository.js';
@@ -61,4 +61,22 @@ export async function addMember(
   const memberIds = await RoomRepo.getMemberIds(roomId);
 
   return { ...room, memberIds };
+}
+
+export async function listRooms(userId: string) {
+  return RoomRepo.findAllForUser(userId);
+}
+
+export async function getRoom(roomId: string, userId: string) {
+  if (!(await RoomRepo.isMember(roomId, userId))) {
+    throw new AppError('ROOM_NOT_FOUND', "This room doesn't exist");
+  }
+
+  const room = await RoomRepo.findWithDetails(roomId);
+  if (!room) {
+    throw new AppError('ROOM_NOT_FOUND', "This room doesn't exist");
+  }
+
+  const myRole: RoomRole = room.ownerId === userId ? 'owner' : 'member';
+  return { ...room, myRole };
 }
