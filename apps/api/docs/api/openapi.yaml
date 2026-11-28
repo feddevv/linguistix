@@ -824,6 +824,52 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /api/rooms/{id}:
+    get:
+      tags: [Rooms]
+      operationId: getRoom
+      security:
+        - accessTokenCookie: []
+      summary: Get a room
+      description: |
+        Returns one room with its owner, counts and next lesson.
+
+        - Requires a valid `accessToken` cookie. A missing cookie gets `401`
+          `UNAUTHORIZED`; an invalid or expired token gets `401` `INVALID_TOKEN`.
+        - Available to any role. Authentication is checked **before** the path
+          `id` is validated.
+        - Only members of the room (including the owner) can read it. A room
+          that does not exist and a room the user is not a member of both get
+          `404` `ROOM_NOT_FOUND`, so the response does not reveal whether the
+          room exists.
+        - `inviteCode` is only returned to the owner; members get `null`.
+        - `membersCount` includes the owner. `lessonsCount` and
+          `assignmentsCount` count every lesson and assignment of the room,
+          whatever its status (including drafts and canceled lessons).
+        - `nextLesson` is the lesson with the earliest start that has not ended
+          yet and whose status is `scheduled` or `in_progress`, so a lesson
+          that is currently running is returned. It is `null` if there is none.
+        - **Throttling:** only the global limit applies.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/RoomId'
+      responses:
+        '200':
+          $ref: '#/components/responses/GetRoomSuccess'
+        '400':
+          $ref: '#/components/responses/GetRoomBadRequest'
+        '401':
+          $ref: '#/components/responses/AccessUnauthorized'
+        '404':
+          $ref: '#/components/responses/GetRoomNotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /api/rooms/{id}/members:
     post:
       tags: [Rooms]
@@ -1411,6 +1457,115 @@ components:
           items:
             $ref: '#/components/schemas/RoomListItemDTO'
 
+    LessonTimestamp:
+      type: string
+      description: |
+        Date and time without a time zone (`YYYY-MM-DD HH:MM:SS`, optionally
+        followed by fractional seconds), in the server's time zone.
+      pattern: '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$'
+      example: '2026-11-30 18:00:00'
+
+    RoomDetailedDTO:
+      type: object
+      description: A single room as seen by one of its members.
+      required:
+        - id
+        - roomName
+        - meetingUrl
+        - ownerId
+        - inviteCode
+        - createdAt
+        - myRole
+        - owner
+        - membersCount
+        - lessonsCount
+        - assignmentsCount
+        - nextLesson
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/RoomId'
+        roomName:
+          $ref: '#/components/schemas/RoomName'
+        meetingUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: Link to the room's video meeting, or `null` if none was given.
+          example: https://meet.example.com/abc-defg-hij
+        ownerId:
+          $ref: '#/components/schemas/UserId'
+        inviteCode:
+          type: string
+          nullable: true
+          description: |
+            The room's invite code (8 lowercase hex characters). Only returned
+            to the owner; `null` for members.
+          pattern: '^[0-9a-f]{8}$'
+          example: 3f9a1c7e
+        createdAt:
+          type: string
+          format: date
+          description: Creation date (`YYYY-MM-DD`, server time zone).
+          example: '2026-11-16'
+        myRole:
+          type: string
+          enum: [owner, member]
+          description: The authenticated user's relation to the room.
+          example: owner
+        owner:
+          type: object
+          required: [id, firstName, lastName]
+          additionalProperties: false
+          properties:
+            id:
+              $ref: '#/components/schemas/UserId'
+            firstName:
+              $ref: '#/components/schemas/FirstName'
+            lastName:
+              $ref: '#/components/schemas/LastName'
+        membersCount:
+          type: integer
+          minimum: 1
+          description: Number of members, including the owner.
+          example: 3
+        lessonsCount:
+          type: integer
+          minimum: 0
+          description: Number of lessons in the room, of any status.
+          example: 5
+        assignmentsCount:
+          type: integer
+          minimum: 0
+          description: Number of assignments in the room, including drafts.
+          example: 3
+        nextLesson:
+          type: object
+          nullable: true
+          description: |
+            The earliest `scheduled` or `in_progress` lesson that has not ended
+            yet, or `null` if there is none.
+          required: [lessonId, scheduledAt, endsAt]
+          additionalProperties: false
+          properties:
+            lessonId:
+              type: string
+              format: uuid
+              description: Lesson identifier (UUID v7).
+              example: 0199c4c3-5a1b-7c20-9e4d-6f0a8b3c2d71
+            scheduledAt:
+              $ref: '#/components/schemas/LessonTimestamp'
+            endsAt:
+              $ref: '#/components/schemas/LessonTimestamp'
+
+    RoomDetailedResponse:
+      type: object
+      required: [room]
+      additionalProperties: false
+      properties:
+        room:
+          $ref: '#/components/schemas/RoomDetailedDTO'
+
   requestBodies:
     CreateRoomRequest:
       required: true
@@ -1569,6 +1724,77 @@ components:
                   id: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f07
                   firstName: Ada
                   lastName: Lovelace
+
+    GetRoomSuccess:
+      description: The room. No cookies are set.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RoomDetailedResponse'
+          examples:
+            owner:
+              summary: Seen by the owner
+              value:
+                room:
+                  id: 0199c4b1-2d4e-7f10-8a3c-5e9d7b2c1a60
+                  roomName: B2 English
+                  meetingUrl: https://meet.example.com/abc-defg-hij
+                  ownerId: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f07
+                  inviteCode: 3f9a1c7e
+                  createdAt: '2026-11-16'
+                  myRole: owner
+                  owner:
+                    id: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f07
+                    firstName: Ada
+                    lastName: Lovelace
+                  membersCount: 3
+                  lessonsCount: 5
+                  assignmentsCount: 3
+                  nextLesson:
+                    lessonId: 0199c4c3-5a1b-7c20-9e4d-6f0a8b3c2d71
+                    scheduledAt: '2026-11-30 18:00:00'
+                    endsAt: '2026-11-30 19:30:00'
+            memberNoUpcomingLesson:
+              summary: Seen by a member, no upcoming lesson
+              value:
+                room:
+                  id: 0199c4b1-2d4e-7f10-8a3c-5e9d7b2c1a61
+                  roomName: Speaking club
+                  meetingUrl: null
+                  ownerId: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f09
+                  inviteCode: null
+                  createdAt: '2026-11-17'
+                  myRole: member
+                  owner:
+                    id: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f09
+                    firstName: Grace
+                    lastName: Hopper
+                  membersCount: 5
+                  lessonsCount: 0
+                  assignmentsCount: 0
+                  nextLesson: null
+
+    GetRoomBadRequest:
+      description: The path `id` is not a UUID.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: VALIDATION_ERROR
+            message: Invalid room id
+
+    GetRoomNotFound:
+      description: |
+        The room does not exist, or the authenticated user is not a member of
+        it. Both cases get the same response.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: ROOM_NOT_FOUND
+            message: This room doesn't exist
 
     CreateRoomSuccess:
       description: The room was created. No cookies are set.
