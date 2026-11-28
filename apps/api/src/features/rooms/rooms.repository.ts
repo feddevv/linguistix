@@ -171,11 +171,11 @@ class Room {
   async isMember(roomId: string, userId: string, client?: PoolClient) {
     const executor = client ?? pg;
     const roomMember = await executor.query(
-      'SELECT * FROM room_members WHERE room_id = $1 AND user_id = $2',
+      'SELECT 1 FROM room_members WHERE room_id = $1 AND user_id = $2 LIMIT 1;',
       [roomId, userId],
     );
 
-    return roomMember.rowCount ? true : false;
+    return (roomMember.rowCount ?? 0) > 0;
   }
 }
 
