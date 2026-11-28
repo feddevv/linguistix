@@ -77,5 +77,6 @@ export async function getRoom(roomId: string, userId: string) {
     throw new AppError('ROOM_NOT_FOUND', "This room doesn't exist");
   }
 
-  return { ...room, myRole: (room.ownerId === userId ? 'owner' : 'member') as RoomRole };
+  const myRole: RoomRole = room.ownerId === userId ? 'owner' : 'member';
+  return { ...room, myRole };
 }
