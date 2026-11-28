@@ -70,8 +70,8 @@ class Room {
               r.created_at::text AS created_at,
           l.id AS lesson_id, l.scheduled_at::text AS scheduled_at, l.ends_at::text AS ends_at,
           u.first_name AS owner_first_name, u.last_name AS owner_last_name,
-          (SELECT COUNT(*)::int FROM lessons WHERE room_id = $1) AS lessons_count,
-          (SELECT COUNT(*)::int FROM assignments WHERE room_id = $1) AS assignments_count,
+          (SELECT COUNT(*)::int FROM lessons WHERE room_id = r.id) AS lessons_count,
+          (SELECT COUNT(*)::int FROM assignments WHERE room_id = r.id) AS assignments_count,
           (SELECT COUNT(*)::int FROM room_members c WHERE c.room_id = r.id) AS members_count
         FROM rooms r
         LEFT JOIN LATERAL (
