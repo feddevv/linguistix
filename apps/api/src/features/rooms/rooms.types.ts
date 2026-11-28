@@ -37,9 +37,9 @@ export interface RoomDetailedRow extends RoomRow {
   members_count: number;
   lessons_count: number;
   assignments_count: number;
-  lesson_id: string;
-  scheduled_at: string;
-  ends_at: string;
+  lesson_id: string | null;
+  scheduled_at: string | null;
+  ends_at: string | null;
 }
 
 export interface RoomDetailedDomain extends RoomDomain {
@@ -55,5 +55,5 @@ export interface RoomDetailedDomain extends RoomDomain {
     lessonId: string;
     scheduledAt: string;
     endsAt: string;
-  };
+  } | null;
 }

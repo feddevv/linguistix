@@ -54,10 +54,12 @@ export function toRoomDetailedDomain(data: RoomDetailedRow): RoomDetailedDomain 
     ...toRoomListItemDomain(data),
     lessonsCount: data.lessons_count,
     assignmentsCount: data.assignments_count,
-    nextLesson: {
-      lessonId: data.lesson_id,
-      scheduledAt: data.scheduled_at,
-      endsAt: data.ends_at,
-    },
+    nextLesson: data.lesson_id
+      ? {
+          lessonId: data.lesson_id!,
+          scheduledAt: data.scheduled_at!,
+          endsAt: data.ends_at!,
+        }
+      : null,
   };
 }
