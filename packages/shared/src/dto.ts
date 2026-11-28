@@ -64,10 +64,10 @@ export interface RoomDetailedResponseDTO {
     lessonsCount: number;
     assignmentsCount: number;
     nextLesson: {
-      lessonId: number;
+      lessonId: string;
       scheduledAt: string;
       endsAt: string;
-    };
+    } | null;
   };
 }
 

@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import type {
   AddRoomMemberInput,
   CreateRoomInput,
+  RoomDetailedResponseDTO,
   RoomIdParams,
   RoomListItemDTO,
   RoomResponseDTO,
@@ -46,7 +47,7 @@ export async function listRooms(req: Request, res: Response<RoomsListResponseDTO
   res.status(200).json({ rooms: rooms.map((room) => toRoomListItem(room, userId)) });
 }
 
-export async function getRoom(req: Request<RoomIdParams>, res: Response) {
+export async function getRoom(req: Request<RoomIdParams>, res: Response<RoomDetailedResponseDTO>) {
   const room = await roomsService.getRoom(req.params.id, req.user!.id);
 
   res.status(200).json({
