@@ -52,7 +52,7 @@ export interface RoomDetailedResponseDTO {
     roomName: string;
     meetingUrl: string | null;
     ownerId: string;
-    inviteCode: string;
+    inviteCode: string | null;
     createdAt: string;
     myRole: RoomRole;
     owner: {

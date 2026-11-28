@@ -30,7 +30,28 @@ function toRoomDetailedResponse(
   room: RoomDetailedDomain & { myRole: RoomRole },
 ): RoomDetailedResponseDTO {
   return {
-    room,
+    room: {
+      id: room.id,
+      roomName: room.roomName,
+      meetingUrl: room.meetingUrl,
+      ownerId: room.ownerId,
+      inviteCode: room.myRole === 'owner' ? room.inviteCode : null,
+      createdAt: room.createdAt,
+      myRole: room.myRole,
+      owner: {
+        id: room.owner.id,
+        firstName: room.owner.firstName,
+        lastName: room.owner.lastName,
+      },
+      membersCount: room.membersCount,
+      lessonsCount: room.lessonsCount,
+      assignmentsCount: room.assignmentsCount,
+      nextLesson: room.nextLesson && {
+        lessonId: room.nextLesson.lessonId,
+        scheduledAt: room.nextLesson.scheduledAt,
+        endsAt: room.nextLesson.endsAt,
+      },
+    },
   };
 }
 
