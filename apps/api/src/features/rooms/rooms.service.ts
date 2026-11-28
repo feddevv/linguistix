@@ -69,7 +69,7 @@ export async function listRooms(userId: string) {
 
 export async function getRoom(roomId: string, userId: string) {
   if (!(await RoomRepo.isMember(roomId, userId))) {
-    throw new AppError('FORBIDDEN', "You're not a member of this room");
+    throw new AppError('ROOM_NOT_FOUND', "This room doesn't exist");
   }
 
   const room = await RoomRepo.findWithDetails(roomId);
