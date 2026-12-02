@@ -4,7 +4,7 @@ import Link from 'next/link';
 const focusRing =
   'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
-export default function layout({ children }: LayoutProps<'/'>) {
+export default function AuthLayout({ children }: LayoutProps<'/'>) {
   return (
     <div className="min-h-screen">
       <header className="w-full">
