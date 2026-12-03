@@ -18,14 +18,11 @@ export const metadata: Metadata = {
   title: 'Register',
 };
 
-const focusRing =
-  'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-
 export default function RegisterPage() {
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <div className="flex flex-col items-center gap-2 text-center">
-        <Link href="/" aria-label="Linguistix home" className={`mb-1 ${focusRing}`}>
+        <Link href="/" aria-label="Linguistix home" className={`mb-1 focus-ring`}>
           <Image src="/logo.svg" alt="" width={40} height={40} className="size-10" priority />
         </Link>
         <h1 className="font-heading text-headline-md text-balance">
@@ -124,7 +121,7 @@ export default function RegisterPage() {
         Already have an account?{' '}
         <Link
           href="/login"
-          className={`ml-1 text-label-lg text-primary hover:underline ${focusRing}`}
+          className={`ml-1 text-label-lg text-primary hover:underline focus-ring`}
         >
           Sign in
         </Link>

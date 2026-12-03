@@ -15,14 +15,11 @@ export const metadata: Metadata = {
   title: 'Log in',
 };
 
-const focusRing =
-  'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-
 export default function LoginPage() {
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <div className="flex flex-col items-center gap-2 text-center">
-        <Link href="/" aria-label="Linguistix home" className={`mb-1 ${focusRing}`}>
+        <Link href="/" aria-label="Linguistix home" className={`mb-1 focus-ring`}>
           <Image src="/logo.svg" alt="" width={40} height={40} className="size-10" priority />
         </Link>
         <h1 className="font-heading text-headline-md text-balance">Log in to Linguistix</h1>
@@ -54,7 +51,7 @@ export default function LoginPage() {
                 </Label>
                 <Link
                   href="#forgot-password"
-                  className={`text-label-md text-primary hover:underline`}
+                  className={`text-label-md text-primary hover:underline focus-ring`}
                 >
                   Forgot password?
                 </Link>
@@ -82,7 +79,7 @@ export default function LoginPage() {
         Don&apos;t have an account?{' '}
         <Link
           href="/register"
-          className={`ml-1 text-label-lg text-primary hover:underline ${focusRing}`}
+          className={`ml-1 text-label-lg text-primary hover:underline focus-ring`}
         >
           Sign up
         </Link>
