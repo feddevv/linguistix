@@ -14,7 +14,6 @@ export default function PasswordField(props: PasswordInputProps) {
     <div className="relative flex items-center">
       <Input
         {...props}
-        required
         type={!isShown ? 'password' : 'text'}
         className="h-11 pr-10 pl-4 text-body-md md:text-body-md"
       />
