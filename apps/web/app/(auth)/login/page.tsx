@@ -22,7 +22,7 @@ export default function LoginPage() {
         <Link href="/" aria-label="Linguistix home" className={`mb-1 focus-ring`}>
           <Image src="/logo.svg" alt="" width={40} height={40} className="size-10" priority />
         </Link>
-        <h1 className="font-heading text-headline-md text-balance">Log in to Linguistix</h1>
+        <h1 className="font-heading text-headline-md text-balance">Sign in to Linguistix</h1>
         <p className="text-body-md text-pretty text-muted-foreground">
           Enter your details to access your Rooms and lessons.
         </p>
