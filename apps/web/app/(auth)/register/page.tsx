@@ -10,8 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 
 import { RoleSelect } from './role-select';
-import EmailField from '../email-field';
-import PasswordField from '../password-field';
+import { EmailField } from '../email-field';
+import { PasswordField } from '../password-field';
 import { Field } from '@/components/ui/field';
 
 export const metadata: Metadata = {

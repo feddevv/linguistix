@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 
 type PasswordInputProps = React.ComponentPropsWithoutRef<'input'>;
 
-export default function PasswordField(props: PasswordInputProps) {
+export function PasswordField(props: PasswordInputProps) {
   const [isShown, setIsShown] = useState<boolean>(false);
 
   return (

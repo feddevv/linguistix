@@ -6,8 +6,8 @@ import { GoogleIcon } from '@/components/icons/google-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import EmailField from '../email-field';
-import PasswordField from '../password-field';
+import { EmailField } from '../email-field';
+import { PasswordField } from '../password-field';
 import { Label } from '@/components/ui/label';
 import { Field } from '@/components/ui/field';
 
