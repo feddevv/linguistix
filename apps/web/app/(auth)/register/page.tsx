@@ -10,8 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 
 import { RoleSelect } from './role-select';
-import EmailInput from '../email-input';
-import PasswordField from '../password-input';
+import EmailField from '../email-field';
+import PasswordField from '../password-field';
 import { Field } from '@/components/ui/field';
 
 export const metadata: Metadata = {
@@ -82,10 +82,12 @@ export default function RegisterPage() {
               />
             </div>
 
-            <EmailInput />
+            <EmailField />
 
             <Field>
-              <Label htmlFor="password">Password</Label>
+              <Label className="text-label-lg" htmlFor="password">
+                Password
+              </Label>
               <PasswordField
                 id="password"
                 name="password"
@@ -95,7 +97,9 @@ export default function RegisterPage() {
             </Field>
 
             <Field>
-              <Label htmlFor="confirm-password">Confirm password</Label>
+              <Label className="text-label-lg" htmlFor="confirm-password">
+                Confirm password
+              </Label>
               <PasswordField
                 id="confirm-password"
                 name="confirmPassword"

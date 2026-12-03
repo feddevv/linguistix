@@ -6,8 +6,8 @@ import { GoogleIcon } from '@/components/icons/google-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import EmailInput from '../email-input';
-import PasswordField from '../password-input';
+import EmailField from '../email-field';
+import PasswordField from '../password-field';
 import { Label } from '@/components/ui/label';
 import { Field } from '@/components/ui/field';
 
@@ -45,7 +45,7 @@ export default function LoginPage() {
           </div>
 
           <form className="flex flex-col gap-4">
-            <EmailInput />
+            <EmailField />
 
             <Field>
               <div className="flex items-center justify-between gap-2">

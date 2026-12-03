@@ -1,7 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-export default function EmailInput() {
+export default function EmailField() {
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor="email" className="text-label-lg">
