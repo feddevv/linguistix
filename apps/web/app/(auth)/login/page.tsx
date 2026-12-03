@@ -1,15 +1,13 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
 
 import { GoogleIcon } from '@/components/icons/google-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import EmailInput from '../email-input';
+import PasswordInput from '../password-input';
 
 export const metadata: Metadata = {
   title: 'Log in',
@@ -48,39 +46,7 @@ export default function LoginPage() {
             <form className="flex flex-col gap-4">
               <EmailInput />
 
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="password" className="text-label-lg">
-                    Password
-                  </Label>
-                  <Link
-                    href="#forgot-password"
-                    className={`text-label-md text-primary hover:underline ${focusRing}`}
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-                <div className="relative flex items-center">
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    placeholder="Enter your password"
-                    className="h-11 pr-10 pl-4 text-body-md md:text-body-md"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Show password"
-                    className="absolute right-2 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                  >
-                    <Eye className="size-4" />
-                  </Button>
-                </div>
-              </div>
+              <PasswordInput id="password" label="Password" name="password" type="login" />
 
               <Button
                 type="submit"

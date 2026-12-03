@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
 
 import { GoogleIcon } from '@/components/icons/google-icon';
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ import { Separator } from '@/components/ui/separator';
 
 import { RoleSelect } from './role-select';
 import EmailInput from '../email-input';
+import PasswordInput from '../password-input';
 
 export const metadata: Metadata = {
   title: 'Register',
@@ -84,57 +84,13 @@ export default function RegisterPage() {
 
               <EmailInput />
 
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="password" className="text-label-lg">
-                  Password
-                </Label>
-                <div className="relative flex items-center">
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    placeholder="Enter your password"
-                    className="h-11 pr-10 pl-4 text-body-md md:text-body-md"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Show password"
-                    className="absolute right-2 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                  >
-                    <Eye className="size-4" />
-                  </Button>
-                </div>
-              </div>
+              <PasswordInput id="password" label="Password" name="password" />
 
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="confirm-password" className="text-label-lg">
-                  Confirm password
-                </Label>
-                <div className="relative flex items-center">
-                  <Input
-                    id="confirm-password"
-                    name="confirmPassword"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    placeholder="Enter your password"
-                    className="h-11 pr-10 pl-4 text-body-md md:text-body-md"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Show password"
-                    className="absolute right-2 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                  >
-                    <Eye className="size-4" />
-                  </Button>
-                </div>
-              </div>
+              <PasswordInput
+                id="confirm-password"
+                label="Confirm password"
+                name="confirmPassword"
+              />
 
               <Button
                 type="submit"
