@@ -25,7 +25,7 @@ export default function PasswordField(props: PasswordInputProps) {
         className="absolute right-2 text-muted-foreground hover:bg-transparent hover:text-foreground"
         onClick={() => setIsShown((prev) => !prev)}
       >
-        {!isShown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        {!isShown ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
       </Button>
     </div>
   );
