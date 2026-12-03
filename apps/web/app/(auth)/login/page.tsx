@@ -46,23 +46,23 @@ export default function LoginPage() {
 
             <form className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <Label htmlFor="login-email" className="text-label-lg">
+                <Label htmlFor="email" className="text-label-lg">
                   Email
                 </Label>
                 <Input
-                  id="login-email"
+                  id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
                   required
-                  placeholder="elena@linguistix.app"
+                  placeholder="maya@linguistix.app"
                   className="h-11 px-4 text-body-md md:text-body-md"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="login-password" className="text-label-lg">
+                  <Label htmlFor="password" className="text-label-lg">
                     Password
                   </Label>
                   <Link
@@ -74,7 +74,7 @@ export default function LoginPage() {
                 </div>
                 <div className="relative flex items-center">
                   <Input
-                    id="login-password"
+                    id="password"
                     name="password"
                     type="password"
                     autoComplete="current-password"
@@ -98,7 +98,7 @@ export default function LoginPage() {
                 type="submit"
                 className="mt-1 h-10 w-full text-label-lg text-primary-foreground"
               >
-                Log in
+                Sign in
               </Button>
             </form>
           </CardContent>
@@ -107,7 +107,7 @@ export default function LoginPage() {
         <p className="text-center text-body-md text-muted-foreground">
           Don&apos;t have an account?{' '}
           <Link
-            href="#signup"
+            href="/register"
             className={`ml-1 text-label-lg text-primary hover:underline ${focusRing}`}
           >
             Sign up
