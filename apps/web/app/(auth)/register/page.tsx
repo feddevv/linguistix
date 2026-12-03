@@ -89,6 +89,7 @@ export default function RegisterPage() {
                 Password
               </Label>
               <PasswordField
+                required
                 id="password"
                 name="password"
                 autoComplete="new-password"
@@ -101,6 +102,7 @@ export default function RegisterPage() {
                 Confirm password
               </Label>
               <PasswordField
+                required
                 id="confirm-password"
                 name="confirmPassword"
                 autoComplete="new-password"
