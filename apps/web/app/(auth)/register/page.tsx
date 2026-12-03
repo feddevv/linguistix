@@ -52,7 +52,7 @@ export default function RegisterPage() {
           <form className="flex flex-col gap-4">
             <RoleSelect />
 
-            <div className="flex flex-col gap-1">
+            <Field>
               <Label htmlFor="firstname" className="text-label-lg">
                 First name
               </Label>
@@ -65,9 +65,9 @@ export default function RegisterPage() {
                 placeholder="Maya"
                 className="h-11 px-4 text-body-md md:text-body-md"
               />
-            </div>
+            </Field>
 
-            <div className="flex flex-col gap-1">
+            <Field className="flex flex-col gap-1">
               <Label htmlFor="lastname" className="text-label-lg">
                 Last name
               </Label>
@@ -80,7 +80,7 @@ export default function RegisterPage() {
                 placeholder="Lindqvist"
                 className="h-11 px-4 text-body-md md:text-body-md"
               />
-            </div>
+            </Field>
 
             <EmailField />
 

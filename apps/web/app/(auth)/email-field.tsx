@@ -1,9 +1,10 @@
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export default function EmailField() {
   return (
-    <div className="flex flex-col gap-1">
+    <Field className="flex flex-col gap-1">
       <Label htmlFor="email" className="text-label-lg">
         Email
       </Label>
@@ -16,6 +17,6 @@ export default function EmailField() {
         placeholder="maya@linguistix.app"
         className="h-11 px-4 text-body-md md:text-body-md"
       />
-    </div>
+    </Field>
   );
 }
