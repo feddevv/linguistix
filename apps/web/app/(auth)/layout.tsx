@@ -6,7 +6,7 @@ const focusRing =
 
 export default function AuthLayout({ children }: LayoutProps<'/'>) {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <header className="w-full">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-6">
           <Link
