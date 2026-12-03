@@ -18,8 +18,7 @@ export default function AuthLayout({ children }: LayoutProps<'/'>) {
           </Link>
         </div>
       </header>
-
-      {children}
+      <main className="flex flex-1 items-center justify-center px-6 py-8">{children}</main>
     </div>
   );
 }
