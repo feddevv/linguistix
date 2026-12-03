@@ -11,7 +11,8 @@ import { Separator } from '@/components/ui/separator';
 
 import { RoleSelect } from './role-select';
 import EmailInput from '../email-input';
-import PasswordInput from '../password-input';
+import PasswordField from '../password-input';
+import { Field } from '@/components/ui/field';
 
 export const metadata: Metadata = {
   title: 'Register',
@@ -83,9 +84,25 @@ export default function RegisterPage() {
 
             <EmailInput />
 
-            <PasswordInput id="password" label="Password" name="password" />
+            <Field>
+              <Label htmlFor="password">Password</Label>
+              <PasswordField
+                id="password"
+                name="password"
+                autoComplete="new-password"
+                placeholder="Enter your password"
+              />
+            </Field>
 
-            <PasswordInput id="confirm-password" label="Confirm password" name="confirmPassword" />
+            <Field>
+              <Label htmlFor="confirm-password">Confirm password</Label>
+              <PasswordField
+                id="confirm-password"
+                name="confirmPassword"
+                autoComplete="new-password"
+                placeholder="Confirm your password"
+              />
+            </Field>
 
             <Button
               type="submit"

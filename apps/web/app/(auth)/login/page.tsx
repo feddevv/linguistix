@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import EmailInput from '../email-input';
-import PasswordInput from '../password-input';
+import PasswordField from '../password-input';
+import { Label } from '@/components/ui/label';
+import { Field } from '@/components/ui/field';
 
 export const metadata: Metadata = {
   title: 'Log in',
@@ -45,7 +47,26 @@ export default function LoginPage() {
           <form className="flex flex-col gap-4">
             <EmailInput />
 
-            <PasswordInput id="password" label="Password" name="password" type="login" />
+            <Field>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="password" className="text-label-lg">
+                  Password
+                </Label>
+                <Link
+                  href="#forgot-password"
+                  className={`text-label-md text-primary hover:underline`}
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <PasswordField
+                id="password"
+                name="password"
+                autoComplete="current-password"
+                required
+                placeholder="Enter your password"
+              />
+            </Field>
 
             <Button
               type="submit"
