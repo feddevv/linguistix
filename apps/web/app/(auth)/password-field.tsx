@@ -21,7 +21,8 @@ export default function PasswordField(props: PasswordInputProps) {
         type="button"
         variant="ghost"
         size="icon"
-        aria-label="Show password"
+        aria-label={!isShown ? 'Show password' : 'Hide password'}
+        aria-pressed={isShown}
         className="absolute right-2 text-muted-foreground hover:bg-transparent hover:text-foreground"
         onClick={() => setIsShown((prev) => !prev)}
       >
