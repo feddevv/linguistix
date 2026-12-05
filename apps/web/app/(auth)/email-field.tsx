@@ -1,11 +1,12 @@
-import { Field } from '@/components/ui/field';
+import { Field, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ComponentPropsWithoutRef } from 'react';
+import { FieldError as EmailFieldError } from 'react-hook-form';
 
-type EmailFieldProp = ComponentPropsWithoutRef<'input'>;
+type EmailFieldProp = ComponentPropsWithoutRef<'input'> & { errors?: EmailFieldError };
 
-export function EmailField({ id = 'email', name = 'email', ...props }: EmailFieldProp) {
+export function EmailField({ id = 'email', name = 'email', errors, ...props }: EmailFieldProp) {
   return (
     <Field className="flex flex-col gap-1">
       <Label htmlFor="email" className="text-label-lg">
@@ -19,6 +20,7 @@ export function EmailField({ id = 'email', name = 'email', ...props }: EmailFiel
         placeholder="maya@linguistix.app"
         className="h-11 px-4 text-body-md md:text-body-md"
       />
+      <FieldError errors={[errors]} />
     </Field>
   );
 }

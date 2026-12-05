@@ -13,7 +13,7 @@ import { Separator } from '@/components/ui/separator';
 import { RoleSelect } from './role-select';
 import { EmailField } from '../email-field';
 import { PasswordField } from '../password-field';
-import { Field } from '@/components/ui/field';
+import { Field, FieldError } from '@/components/ui/field';
 
 import { RegisterInput, registerSchema } from '@repo/shared';
 import { useForm } from 'react-hook-form';
@@ -77,6 +77,7 @@ export default function RegisterPage() {
                 placeholder="Maya"
                 className="h-11 px-4 text-body-md md:text-body-md"
               />
+              <FieldError errors={[errors.firstName]} />
             </Field>
 
             <Field className="flex flex-col gap-1">
@@ -91,9 +92,10 @@ export default function RegisterPage() {
                 placeholder="Lindqvist"
                 className="h-11 px-4 text-body-md md:text-body-md"
               />
+              <FieldError errors={[errors.lastName]} />
             </Field>
 
-            <EmailField id="email" {...register('email')} />
+            <EmailField id="email" errors={errors.email} {...register('email')} />
 
             <Field>
               <Label className="text-label-lg" htmlFor="password">
@@ -105,6 +107,7 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 placeholder="Enter your password"
               />
+              <FieldError errors={[errors.password]} />
             </Field>
 
             <Field>
@@ -117,6 +120,7 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 placeholder="Confirm your password"
               />
+              <FieldError errors={[errors.confirmPassword]} />
             </Field>
 
             <Button
