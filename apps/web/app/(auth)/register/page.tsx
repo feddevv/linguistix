@@ -1,4 +1,5 @@
-import type { Metadata } from 'next';
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -14,11 +15,21 @@ import { EmailField } from '../email-field';
 import { PasswordField } from '../password-field';
 import { Field } from '@/components/ui/field';
 
-export const metadata: Metadata = {
-  title: 'Register',
-};
+import { RegisterInput, registerSchema } from '@repo/shared';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 export default function RegisterPage() {
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+  } = useForm<RegisterInput>({
+    resolver: zodResolver(registerSchema),
+  });
+
+  console.log(errors);
+
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <div className="flex flex-col items-center gap-2 text-center">
@@ -46,19 +57,23 @@ export default function RegisterPage() {
             <Separator className="flex-1" />
           </div>
 
-          <form className="flex flex-col gap-4">
-            <RoleSelect />
+          <form
+            onSubmit={handleSubmit((data) => {
+              console.log(data);
+            })}
+            className="flex flex-col gap-4"
+          >
+            <RoleSelect {...register('role')} />
 
             <Field>
               <Label htmlFor="firstname" className="text-label-lg">
                 First name
               </Label>
               <Input
+                {...register('firstName')}
                 id="firstname"
-                name="firstName"
                 type="text"
                 autoComplete="given-name"
-                required
                 placeholder="Maya"
                 className="h-11 px-4 text-body-md md:text-body-md"
               />
@@ -69,26 +84,24 @@ export default function RegisterPage() {
                 Last name
               </Label>
               <Input
+                {...register('lastName')}
                 id="lastname"
-                name="lastName"
                 type="text"
                 autoComplete="family-name"
-                required
                 placeholder="Lindqvist"
                 className="h-11 px-4 text-body-md md:text-body-md"
               />
             </Field>
 
-            <EmailField />
+            <EmailField id="email" {...register('email')} />
 
             <Field>
               <Label className="text-label-lg" htmlFor="password">
                 Password
               </Label>
               <PasswordField
-                required
+                {...register('password')}
                 id="password"
-                name="password"
                 autoComplete="new-password"
                 placeholder="Enter your password"
               />
@@ -99,9 +112,8 @@ export default function RegisterPage() {
                 Confirm password
               </Label>
               <PasswordField
-                required
+                {...register('confirmPassword')}
                 id="confirm-password"
-                name="confirmPassword"
                 autoComplete="new-password"
                 placeholder="Confirm your password"
               />

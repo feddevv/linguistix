@@ -1,19 +1,21 @@
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ComponentPropsWithoutRef } from 'react';
 
-export function EmailField() {
+type EmailFieldProp = ComponentPropsWithoutRef<'input'>;
+
+export function EmailField({ id = 'email', name = 'email', ...props }: EmailFieldProp) {
   return (
     <Field className="flex flex-col gap-1">
       <Label htmlFor="email" className="text-label-lg">
         Email
       </Label>
       <Input
-        id="email"
-        name="email"
-        type="email"
+        {...props}
+        id={id}
+        name={name}
         autoComplete="email"
-        required
         placeholder="maya@linguistix.app"
         className="h-11 px-4 text-body-md md:text-body-md"
       />
