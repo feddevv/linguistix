@@ -1,6 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import Providers from './Providers';
 
 const focusRing =
   'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
@@ -19,9 +18,7 @@ export default function AuthLayout({ children }: LayoutProps<'/'>) {
           </Link>
         </div>
       </header>
-      <main className="flex flex-1 items-center justify-center px-6 py-8">
-        <Providers>{children}</Providers>
-      </main>
+      <main className="flex flex-1 items-center justify-center px-6 py-8">{children}</main>
     </div>
   );
 }
