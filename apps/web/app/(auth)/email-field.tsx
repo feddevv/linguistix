@@ -4,7 +4,9 @@ import { Label } from '@/components/ui/label';
 import { ComponentPropsWithoutRef } from 'react';
 import { FieldError as EmailFieldError } from 'react-hook-form';
 
-type EmailFieldProp = ComponentPropsWithoutRef<'input'> & { errors?: EmailFieldError };
+type EmailFieldProp = Omit<ComponentPropsWithoutRef<'input'>, 'type'> & {
+  errors?: EmailFieldError;
+};
 
 export function EmailField({ id = 'email', name = 'email', errors, ...props }: EmailFieldProp) {
   return (
@@ -15,6 +17,7 @@ export function EmailField({ id = 'email', name = 'email', errors, ...props }: E
       <Input
         {...props}
         id={id}
+        type="email"
         name={name}
         autoComplete="email"
         placeholder="maya@linguistix.app"
