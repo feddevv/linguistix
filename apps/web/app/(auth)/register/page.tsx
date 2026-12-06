@@ -22,6 +22,7 @@ import { useMutation } from '@tanstack/react-query';
 import { api } from '@/lib/axios';
 import { AxiosError } from 'axios';
 import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 
 function isErrorResponse(data: unknown): data is ErrorResponse {
   return data !== null && data !== undefined && typeof data === 'object' && 'errorCode' in data;
@@ -36,6 +37,7 @@ export default function RegisterPage() {
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
+  const router = useRouter();
 
   const { mutate } = useMutation({
     mutationFn: async (data: RegisterInput) => {
@@ -51,6 +53,9 @@ export default function RegisterPage() {
       }
 
       toast.error('Internal server error');
+    },
+    onSuccess: () => {
+      router.replace('/login');
     },
   });
 
