@@ -7,7 +7,7 @@ import { ReactNode } from 'react';
 let browserQueryClient: QueryClient | undefined;
 
 function getQueryClient() {
-  if (typeof window === 'undefined') browserQueryClient = new QueryClient();
+  if (typeof window === 'undefined') return new QueryClient();
   browserQueryClient ??= new QueryClient();
   return browserQueryClient;
 }
