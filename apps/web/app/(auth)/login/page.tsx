@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Field } from '@/components/ui/field';
 
 export const metadata: Metadata = {
-  title: 'Log in',
+  title: 'Sign In',
 };
 
 export default function LoginPage() {
