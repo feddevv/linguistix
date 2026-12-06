@@ -20,6 +20,9 @@ app.use(cookieParser());
 
 app.set('trust proxy', 1);
 
+// CORS
+app.use(cors({ origin: process.env.FRONTEND_URL }));
+
 // Rate Limiting
 const limiter = rateLimit({
   windowMs: 60 * 1000,
@@ -33,9 +36,6 @@ const limiter = rateLimit({
   }),
 });
 app.use(limiter);
-
-// CORS
-app.use(cors({ origin: process.env.FRONTEND_URL }));
 
 // Swagger UI
 if (process.env.NODE_ENV === 'dev') {
