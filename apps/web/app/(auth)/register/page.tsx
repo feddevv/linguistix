@@ -88,7 +88,7 @@ export default function RegisterPage() {
           </div>
 
           <form onSubmit={handleSubmit((data) => mutate(data))} className="flex flex-col gap-4">
-            <RoleSelect control={control} />
+            <RoleSelect errors={errors.role} control={control} />
 
             <Field>
               <Label htmlFor="firstname" className="text-label-lg">
