@@ -10,6 +10,7 @@ import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import RedisStore from 'rate-limit-redis';
 import { redisClient } from './lib/redis.js';
+import cors from 'cors';
 
 export const app: Express = express();
 
@@ -32,6 +33,9 @@ const limiter = rateLimit({
   }),
 });
 app.use(limiter);
+
+// CORS
+app.use(cors({ origin: process.env.FRONTEND_URL }));
 
 // Swagger UI
 if (process.env.NODE_ENV === 'dev') {
