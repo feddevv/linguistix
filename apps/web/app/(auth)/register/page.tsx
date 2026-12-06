@@ -15,20 +15,44 @@ import { EmailField } from '../email-field';
 import { PasswordField } from '../password-field';
 import { Field, FieldError } from '@/components/ui/field';
 
-import { RegisterInput, registerSchema } from '@repo/shared';
+import { RegisterInput, RegisterResponseDTO, registerSchema, ErrorResponse } from '@repo/shared';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
+import { api } from '@/lib/axios';
+import { AxiosError } from 'axios';
+import { toast } from 'sonner';
+
+function isErrorResponse(data: unknown): data is ErrorResponse {
+  return data !== null && data !== undefined && typeof data === 'object' && 'errorCode' in data;
+}
 
 export default function RegisterPage() {
   const {
     handleSubmit,
     register,
+    setError,
     formState: { errors },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
 
-  console.log(errors);
+  const { mutate } = useMutation({
+    mutationFn: async (data: RegisterInput) => {
+      const response = await api.post<RegisterResponseDTO>('/api/auth/register', data);
+
+      return response.data;
+    },
+    onError: (error: AxiosError | Error) => {
+      if (error instanceof AxiosError && error.response && isErrorResponse(error.response.data)) {
+        if (error.response.data.errorCode === 'EMAIL_IN_USE') {
+          return setError('email', { message: error.response.data.message, type: 'server' });
+        } else return toast.error(error.response.data.message || 'Internal server error');
+      }
+
+      toast.error('Internal server error');
+    },
+  });
 
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
@@ -57,12 +81,7 @@ export default function RegisterPage() {
             <Separator className="flex-1" />
           </div>
 
-          <form
-            onSubmit={handleSubmit((data) => {
-              console.log(data);
-            })}
-            className="flex flex-col gap-4"
-          >
+          <form onSubmit={handleSubmit((data) => mutate(data))} className="flex flex-col gap-4">
             <RoleSelect {...register('role')} />
 
             <Field>

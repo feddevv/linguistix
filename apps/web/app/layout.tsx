@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Instrument_Sans, Mulish, Spline_Sans_Mono } from 'next/font/google';
 import './globals.css';
 import Providers from './providers';
+import { Toaster } from '@/components/ui/sonner';
 
 const mulish = Mulish({
   variable: '--font-mulish',
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     >
       <body className="flex min-h-full flex-col">
         <Providers>{children}</Providers>
+        <Toaster />
       </body>
     </html>
   );
