@@ -34,6 +34,7 @@ export default function RegisterPage() {
     register,
     setError,
     formState: { errors },
+    control,
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
@@ -87,7 +88,7 @@ export default function RegisterPage() {
           </div>
 
           <form onSubmit={handleSubmit((data) => mutate(data))} className="flex flex-col gap-4">
-            <RoleSelect {...register('role')} />
+            <RoleSelect control={control} />
 
             <Field>
               <Label htmlFor="firstname" className="text-label-lg">
