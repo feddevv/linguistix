@@ -40,7 +40,7 @@ export default function RegisterPage() {
   });
   const router = useRouter();
 
-  const { mutate } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: async (data: RegisterInput) => {
       const response = await api.post<RegisterResponseDTO>('/api/auth/register', data);
 
@@ -151,6 +151,7 @@ export default function RegisterPage() {
             <Button
               type="submit"
               className="mt-1 h-10 w-full text-label-lg text-primary-foreground"
+              disabled={isPending}
             >
               Sign up
             </Button>
