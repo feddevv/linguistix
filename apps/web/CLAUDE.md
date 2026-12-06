@@ -17,7 +17,7 @@ Frontend-specific guidance. General architecture, commands and conventions are i
 
 - `@/*` resolves to `apps/web/`.
 - Colocate components with the route that uses them (`register/role-select.tsx`); components shared across a route group live at the group root (`(auth)/email-field.tsx`); app-wide components go in `components/`, hand-made SVG icons in `components/icons/`.
-- `cn` comes from the `cn` package (shadcn's drop-in for clsx + tailwind-merge); `lib/utils.ts` only re-exports it.
+- Import `cn` from `@/lib/utils`, never straight from the `cn` package (shadcn's drop-in for clsx + tailwind-merge). `lib/utils.ts` builds it with `createCn` so the custom type tokens (`text-label-lg`, `text-title-lg`, …) merge as font sizes; the stock `cn` reads them as text colors and drops classes like `text-primary-foreground`. Add any new `text-*` token to its list. Re-added shadcn components import from `cn` again: repoint them.
 
 ## shadcn/ui
 
