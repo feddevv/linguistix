@@ -8,7 +8,7 @@ import { EmailField } from '../email-field';
 import { PasswordField } from '../password-field';
 import { Field, FieldError } from '@/components/ui/field';
 
-import { RegisterInput, RegisterResponseDTO, registerSchema, ErrorResponse } from '@repo/shared';
+import { RegisterInput, RegisterResponseDTO, registerSchema } from '@repo/shared';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
@@ -17,10 +17,7 @@ import { AxiosError } from 'axios';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-
-function isErrorResponse(data: unknown): data is ErrorResponse {
-  return data !== null && data !== undefined && typeof data === 'object' && 'errorCode' in data;
-}
+import { isErrorResponse } from '@/lib/errors';
 
 export default function RegisterForm() {
   const {
@@ -50,7 +47,7 @@ export default function RegisterForm() {
       toast.error('Internal server error');
     },
     onSuccess: (data) => {
-      router.push(`/verify-email?email=${encodeURIComponent(data.user.email)}`);
+      router.replace(`/verify-email?email=${encodeURIComponent(data.user.email)}`);
     },
   });
   return (
