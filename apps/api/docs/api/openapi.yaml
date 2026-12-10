@@ -1088,7 +1088,33 @@ components:
       $ref: '#/components/schemas/UserResponse'
 
     LoginResponse:
-      $ref: '#/components/schemas/UserResponse'
+      type: object
+      description: |
+        Response that wraps the public user representation plus the email
+        verification status, so the client can route unverified users to
+        the verify-email screen.
+      required: [user]
+      additionalProperties: false
+      properties:
+        user:
+          type: object
+          required: [id, firstName, lastName, email, role, isVerified]
+          additionalProperties: false
+          properties:
+            id:
+              $ref: '#/components/schemas/UserId'
+            firstName:
+              $ref: '#/components/schemas/FirstName'
+            lastName:
+              $ref: '#/components/schemas/LastName'
+            email:
+              $ref: '#/components/schemas/Email'
+            role:
+              $ref: '#/components/schemas/NullableRole'
+            isVerified:
+              type: boolean
+              description: Whether the user has verified their email address.
+              example: true
 
     RefreshResponse:
       type: object
@@ -2034,6 +2060,7 @@ components:
               lastName: Lovelace
               email: ada.lovelace@example.com
               role: student
+              isVerified: true
 
     RefreshSuccess:
       description: |

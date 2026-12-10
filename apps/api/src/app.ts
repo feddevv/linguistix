@@ -21,7 +21,8 @@ app.use(cookieParser());
 app.set('trust proxy', 1);
 
 // CORS
-app.use(cors({ origin: process.env.FRONTEND_URL }));
+if (!process.env.FRONTEND_URL) throw new Error('FRONTEND_URL is not set');
+app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
 
 // Rate Limiting
 const limiter = rateLimit({

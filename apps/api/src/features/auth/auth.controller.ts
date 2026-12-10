@@ -62,6 +62,7 @@ export async function login(
       lastName: user.lastName,
       email: user.email,
       role: user.role,
+      isVerified: user.isVerified,
     },
   });
 }
@@ -175,7 +176,8 @@ export async function resendVerification(
   await authService.resendVerification(req.body.email);
 
   res.json({
-    message: "If an account with this email exists and isn't verified yet, we've sent a new verification link.",
+    message:
+      "If an account with this email exists and isn't verified yet, we've sent a new verification link.",
   });
 }
 
@@ -186,7 +188,8 @@ export async function forgotPassword(
   await authService.forgotPassword(req.body.email);
 
   res.json({
-    message: "If an account with this email exists and is verified, we've sent a new password reset link.",
+    message:
+      "If an account with this email exists and is verified, we've sent a new password reset link.",
   });
 }
 

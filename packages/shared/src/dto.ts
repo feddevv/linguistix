@@ -28,6 +28,7 @@ export interface LoginResponseDTO {
     lastName: string;
     email: string;
     role: Role | null;
+    isVerified: boolean;
   };
 }
 
