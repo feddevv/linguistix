@@ -6,7 +6,6 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 type VerifyEmailCardProps = {
-  /** `check-inbox`: shown after registering. `expired`: shown after opening a stale link. */
   variant: 'check-inbox' | 'expired';
   email: string;
 };
@@ -30,7 +29,10 @@ const content = {
   },
 } as const;
 
-export function VerifyEmailCard({ variant, email }: VerifyEmailCardProps) {
+export default function VerifyEmailCard({
+  variant = 'check-inbox',
+  email = 'test@gmail.com',
+}: VerifyEmailCardProps) {
   const { Icon, iconClassName, title, primary, secondaryLabel, footer } = content[variant];
   const userEmail = <strong className="font-semibold text-foreground">{email}</strong>;
 

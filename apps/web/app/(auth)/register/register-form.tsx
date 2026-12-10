@@ -49,8 +49,8 @@ export default function RegisterForm() {
 
       toast.error('Internal server error');
     },
-    onSuccess: () => {
-      router.replace('/login');
+    onSuccess: (data) => {
+      router.push(`/verify-email?email=${encodeURIComponent(data.user.email)}`);
     },
   });
   return (
