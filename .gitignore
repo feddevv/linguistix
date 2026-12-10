@@ -3,3 +3,6 @@ node_modules
 .env.test
 build
 dist
+.design-sync
+.ds-sync
+ds-bundle

@@ -1,1 +1,2 @@
-1. Remove redundant key-value pair for verification tokens in Redis
+1. Sync /verify-email page cooldown on load with the server
+2. Move email in /verify-email out of the url query string

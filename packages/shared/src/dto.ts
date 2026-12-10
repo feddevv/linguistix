@@ -111,3 +111,8 @@ export type ErrorCode =
   | 'FORBIDDEN'
   | 'ROOM_NOT_FOUND'
   | 'ALREADY_MEMBER';
+
+export interface ErrorResponse {
+  errorCode: ErrorCode;
+  message?: string;
+}

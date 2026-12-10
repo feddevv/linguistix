@@ -12,7 +12,10 @@ pnpm workspace with three packages:
 - `apps/web`: Next.js 16 / React 19 frontend with shadcn/ui on Tailwind v4.
 - `packages/shared` (`@repo/shared`): Zod schemas, DTO types and the `ErrorCode` union, consumed by the API straight from `src/` (no build needed in dev).
 
-Both env files (`.env`, `.env.test`) live in the **repo root**; app scripts load them via `../../.env`.
+Env files:
+
+- API and docker compose: `.env` and `.env.test` in the **repo root** (template: `.env.example`); API scripts load them via `../../.env`.
+- Web: `apps/web/.env.local` (template: `apps/web/.env.example`), loaded by Next.js from its own folder. Only `NEXT_PUBLIC_*` variables go there; they are inlined into the browser bundle, so never put secrets in it.
 
 ## Commands
 
@@ -37,7 +40,7 @@ pnpm test --run src/features/auth/tests/login.test.ts   # single file
 pnpm test --run -t "test name"                          # single test by name
 ```
 
-From `apps/web`: `pnpm dev`, `pnpm build`, `pnpm lint`; add shadcn components with `pnpm dlx shadcn@latest add <component>`. Note `next dev` defaults to port 3000, the same as the API.
+From `apps/web`: `pnpm dev`, `pnpm build`, `pnpm lint`; add shadcn components with `pnpm dlx shadcn@latest add <component>`. The web dev server runs on port 8557 (the API uses 3000).
 
 ## API architecture
 

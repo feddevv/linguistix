@@ -10,6 +10,7 @@ import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import RedisStore from 'rate-limit-redis';
 import { redisClient } from './lib/redis.js';
+import cors from 'cors';
 
 export const app: Express = express();
 
@@ -18,6 +19,9 @@ app.use(json());
 app.use(cookieParser());
 
 app.set('trust proxy', 1);
+
+// CORS
+app.use(cors({ origin: process.env.FRONTEND_URL }));
 
 // Rate Limiting
 const limiter = rateLimit({

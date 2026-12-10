@@ -1,21 +1,15 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { GoogleIcon } from '@/components/icons/google-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-
-import { RoleSelect } from './role-select';
-import { EmailField } from '../email-field';
-import { PasswordField } from '../password-field';
-import { Field } from '@/components/ui/field';
+import RegisterForm from './register-form';
+import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Register',
+  title: 'Sign Up',
 };
 
 export default function RegisterPage() {
@@ -46,74 +40,7 @@ export default function RegisterPage() {
             <Separator className="flex-1" />
           </div>
 
-          <form className="flex flex-col gap-4">
-            <RoleSelect />
-
-            <Field>
-              <Label htmlFor="firstname" className="text-label-lg">
-                First name
-              </Label>
-              <Input
-                id="firstname"
-                name="firstName"
-                type="text"
-                autoComplete="given-name"
-                required
-                placeholder="Maya"
-                className="h-11 px-4 text-body-md md:text-body-md"
-              />
-            </Field>
-
-            <Field className="flex flex-col gap-1">
-              <Label htmlFor="lastname" className="text-label-lg">
-                Last name
-              </Label>
-              <Input
-                id="lastname"
-                name="lastName"
-                type="text"
-                autoComplete="family-name"
-                required
-                placeholder="Lindqvist"
-                className="h-11 px-4 text-body-md md:text-body-md"
-              />
-            </Field>
-
-            <EmailField />
-
-            <Field>
-              <Label className="text-label-lg" htmlFor="password">
-                Password
-              </Label>
-              <PasswordField
-                required
-                id="password"
-                name="password"
-                autoComplete="new-password"
-                placeholder="Enter your password"
-              />
-            </Field>
-
-            <Field>
-              <Label className="text-label-lg" htmlFor="confirm-password">
-                Confirm password
-              </Label>
-              <PasswordField
-                required
-                id="confirm-password"
-                name="confirmPassword"
-                autoComplete="new-password"
-                placeholder="Confirm your password"
-              />
-            </Field>
-
-            <Button
-              type="submit"
-              className="mt-1 h-10 w-full text-label-lg text-primary-foreground"
-            >
-              Sign up
-            </Button>
-          </form>
+          <RegisterForm />
         </CardContent>
       </Card>
 
