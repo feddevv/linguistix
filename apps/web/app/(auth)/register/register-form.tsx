@@ -26,6 +26,7 @@ export default function RegisterForm() {
     setError,
     formState: { errors },
     control,
+    reset,
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
@@ -47,6 +48,7 @@ export default function RegisterForm() {
       toast.error('Internal server error');
     },
     onSuccess: (data) => {
+      reset();
       router.replace(`/verify-email?email=${encodeURIComponent(data.user.email)}`);
     },
   });
