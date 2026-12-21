@@ -18,6 +18,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 type VerifyEmailCardProps = {
   variant: 'check-inbox' | 'expired';
   email: string;
+  initialCooldown: number;
 };
 
 const content = {
@@ -37,12 +38,10 @@ const content = {
   },
 } as const;
 
-export default function VerifyEmailCard({ variant, email }: VerifyEmailCardProps) {
+export default function VerifyEmailCard({ variant, email, initialCooldown }: VerifyEmailCardProps) {
   const { Icon, iconClassName, title, resendLabel, footer } = content[variant];
 
-  const [secondsLeft, setSecondsLeft] = useState(
-    variant === 'check-inbox' ? RESEND_COOLDOWN_SECONDS : 0,
-  );
+  const [secondsLeft, setSecondsLeft] = useState(initialCooldown);
 
   useEffect(() => {
     if (secondsLeft <= 0) return;

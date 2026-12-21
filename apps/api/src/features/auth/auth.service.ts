@@ -10,6 +10,7 @@ import crypto from 'crypto';
 import { pg } from '../../lib/pg.js';
 import { daysFromNow, hashString } from './utils/index.js';
 import { emailQueue } from '../../jobs/queues/email.queue.js';
+import { redisClient } from '../../lib/redis.js';
 
 function issueRandomToken() {
   return crypto.randomBytes(32).toString('hex');
@@ -299,4 +300,10 @@ export async function resetPassword(verificationToken: string, newPassword: stri
   }
 
   await RefreshTokenRepo.revokeAll(consumed);
+}
+
+export async function getVerificationCooldown(email: string) {
+  const ttl = await redisClient.TTL(`cooldown:${email}:resend-email-verification`);
+
+  return Math.max(ttl, 0);
 }

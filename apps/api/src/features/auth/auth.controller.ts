@@ -13,6 +13,7 @@ import type {
   ForgotPasswordBody,
   VerifyEmailQueryString,
   ResetPasswordBody,
+  VerificationCooldownBody,
 } from './auth.schemas.js';
 import { AppError } from '../../errors/AppError.js';
 import type { ErrorCode } from '@repo/shared';
@@ -201,4 +202,17 @@ export async function resetPassword(
   await authService.resetPassword(verificationToken, newPassword);
 
   res.json({ message: 'Password has been reset' });
+}
+
+export async function getVerificationCooldown(
+  req: Request<unknown, unknown, VerificationCooldownBody>,
+  res: Response,
+) {
+  const { email } = req.body;
+
+  const cooldown = await authService.getVerificationCooldown(email);
+
+  res.json({
+    retryAfter: cooldown,
+  });
 }

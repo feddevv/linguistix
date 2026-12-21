@@ -7,6 +7,7 @@ import {
   oauthSchema,
   resendVerificationSchema,
   resetPasswordSchema,
+  verificationCooldownSchema,
   verifyEmailSchema,
 } from './auth.schemas.js';
 import { redisClient } from '../../lib/redis.js';
@@ -81,4 +82,10 @@ router.post(
   validate({ body: resetPasswordSchema }),
   strictLimiter,
   authController.resetPassword,
+);
+
+router.post(
+  '/auth/verification-cooldown',
+  validate({ body: verificationCooldownSchema }),
+  authController.getVerificationCooldown,
 );
