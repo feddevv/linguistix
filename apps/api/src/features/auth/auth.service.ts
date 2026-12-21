@@ -1,3 +1,4 @@
+import { COOLDOWN_SECONDS, verificationCooldownKey } from './utils/cooldown.js';
 import { RefreshTokenRepo, VerificationTokenRepo } from './auth.repository.js';
 import type { LoginInput, RegisterInput } from '@repo/shared';
 import { compare, hash } from 'bcrypt';
@@ -55,6 +56,9 @@ export async function register({ firstName, lastName, password, email, role }: R
   });
 
   await emailQueue.add('email-verification', { email: user.email, verificationToken });
+  await redisClient.SET(verificationCooldownKey(user.email), '1', {
+    expiration: { type: 'EX', value: COOLDOWN_SECONDS },
+  });
 
   return user;
 }
@@ -303,7 +307,7 @@ export async function resetPassword(verificationToken: string, newPassword: stri
 }
 
 export async function getVerificationCooldown(email: string) {
-  const ttl = await redisClient.TTL(`cooldown:${email}:resend-email-verification`);
+  const ttl = await redisClient.TTL(verificationCooldownKey(email));
 
   return Math.max(ttl, 0);
 }
