@@ -7,11 +7,11 @@ import type {
 } from '@repo/shared';
 import * as authService from './auth.service.js';
 import { deleteJWTCookie, setJWTCookie } from './utils/index.js';
+import { verifyEmailSchema } from './auth.schemas.js';
 import type {
   OAuthQueryString,
   ResendVerificationBody,
   ForgotPasswordBody,
-  VerifyEmailQueryString,
   ResetPasswordBody,
   VerificationCooldownBody,
 } from './auth.schemas.js';
@@ -155,18 +155,22 @@ export async function googleCallback(req: Request, res: Response) {
 }
 
 export async function verifyEmail(req: Request, res: Response) {
-  const { token } = req.validatedQuery as VerifyEmailQueryString;
+  const url = new URL('/verify-email', process.env.FRONTEND_URL!).href;
+  const query = verifyEmailSchema.safeParse(req.query);
+  if (!query.success) return res.redirect(buildErrorUrl(url, 'INVALID_VERIFICATION_TOKEN'));
 
   try {
-    await authService.verifyEmail(token);
-
-    res.redirect(process.env.FRONTEND_URL!);
+    await authService.verifyEmail(query.data.token);
+    res.redirect(url + '?status=success');
   } catch (err) {
-    if (err instanceof AppError) {
-      return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, err.errorCode));
+    if (
+      err instanceof AppError &&
+      (err.errorCode === 'INVALID_VERIFICATION_TOKEN' || err.errorCode === 'EMAIL_ALREADY_VERIFIED')
+    ) {
+      return res.redirect(buildErrorUrl(url, err.errorCode));
     }
     console.error(err);
-    res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'SERVER_ERROR'));
+    res.redirect(buildErrorUrl(url, 'SERVER_ERROR'));
   }
 }
 

@@ -7,12 +7,14 @@ import { pg } from '../../../lib/pg.js';
 import { redisClient } from '../../../lib/redis.js';
 import { hashString } from '../utils/hashing.js';
 import { clearThrottling, clearVerificationTokens } from './utils/utils.js';
-import { expectErrorBody, expectNoAuthCookies } from './utils/expects.js';
+import { expectNoAuthCookies } from './utils/expects.js';
 import { UserRepo } from '../../user/user.repository.js';
 import { seedToken, seedUser } from './utils/seeds.js';
 
 const ENDPOINT = '/api/auth/verify-email';
 const FRONTEND_URL = 'http://localhost:5173/';
+
+const SUCCESS_URL = `${FRONTEND_URL}verify-email?status=success`;
 
 function verifyEmail(query?: Record<string, string | string[]>) {
   const req = request(app).get(ENDPOINT);
@@ -20,7 +22,7 @@ function verifyEmail(query?: Record<string, string | string[]>) {
 }
 
 function errorRedirect(error: ErrorCode) {
-  return `${FRONTEND_URL}?error=${error}`;
+  return `${FRONTEND_URL}verify-email?error=${error}`;
 }
 
 function tokenKey(token: string) {
@@ -61,7 +63,7 @@ describe('GET /api/auth/verify-email', () => {
 
       const res = await verifyEmail({ token }).expect(302);
 
-      expect(res.headers.location).toBe(FRONTEND_URL);
+      expect(res.headers.location).toBe(SUCCESS_URL);
       expect(await isVerified(user.id)).toBe(true);
     });
 
@@ -169,18 +171,17 @@ describe('GET /api/auth/verify-email', () => {
       ['the token is empty', { token: '' }],
       ['the token is whitespace only', { token: '   ' }],
       ['the token is passed multiple times', { token: ['a', 'b'] }],
-    ])('returns 400 when %s', async (_, query) => {
-      const res = await verifyEmail(query).expect(400).expect('Content-Type', /json/);
+    ])('redirects to recovery when %s', async (_, query) => {
+      const res = await verifyEmail(query).expect(302);
 
-      expectErrorBody(res.body);
-      expect(res.body.errorCode).toBe('VALIDATION_ERROR');
+      expect(res.headers.location).toBe(errorRedirect('INVALID_VERIFICATION_TOKEN'));
     });
 
     it('does not consume any token on a validation error', async () => {
       const user = await seedUser();
       const token = await seedToken(user.id, 'email');
 
-      await verifyEmail({ token: '' }).expect(400);
+      await verifyEmail({ token: '' }).expect(302);
 
       expect(await tokenExists(token)).toBe(true);
       expect(await isVerified(user.id)).toBe(false);
@@ -194,7 +195,7 @@ describe('GET /api/auth/verify-email', () => {
 
       const res = await verifyEmail({ token: `  ${token}  ` }).expect(302);
 
-      expect(res.headers.location).toBe(FRONTEND_URL);
+      expect(res.headers.location).toBe(SUCCESS_URL);
       expect(await isVerified(user.id)).toBe(true);
     });
 
@@ -206,7 +207,7 @@ describe('GET /api/auth/verify-email', () => {
       const locations = responses.map((res) => res.headers.location).sort();
 
       expect(responses.every((res) => res.status === 302)).toBe(true);
-      expect(locations).toEqual([FRONTEND_URL, errorRedirect('INVALID_VERIFICATION_TOKEN')].sort());
+      expect(locations).toEqual([SUCCESS_URL, errorRedirect('INVALID_VERIFICATION_TOKEN')].sort());
       expect(await isVerified(user.id)).toBe(true);
     });
 
