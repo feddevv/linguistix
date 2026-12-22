@@ -2,7 +2,9 @@ import z from 'zod';
 import {
   addRoomMemberSchema,
   createRoomSchema,
+  forgotPasswordSchema,
   loginSchema,
+  resetPasswordSchema,
   registerSchema,
   roomIdParamsSchema,
 } from './schemas.js';
@@ -31,6 +33,9 @@ export interface LoginResponseDTO {
     isVerified: boolean;
   };
 }
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 export type RoomIdParams = z.infer<typeof roomIdParamsSchema>;

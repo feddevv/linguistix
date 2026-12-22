@@ -16,7 +16,8 @@ export async function sendVerificationEmail(to: string, verificationToken: strin
 }
 
 export async function sendResetPassword(to: string, verificationToken: string) {
-  const url = `${process.env.FRONTEND_URL}?token=${verificationToken}`;
+  const url = new URL('/reset-password', process.env.FRONTEND_URL);
+  url.searchParams.set('token', verificationToken);
 
   await sendEmail(
     to,

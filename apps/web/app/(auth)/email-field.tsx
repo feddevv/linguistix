@@ -8,10 +8,16 @@ type EmailFieldProp = Omit<ComponentPropsWithoutRef<'input'>, 'type'> & {
   errors?: EmailFieldError;
 };
 
-export function EmailField({ id = 'email', name = 'email', errors, ...props }: EmailFieldProp) {
+export function EmailField({
+  id = 'email',
+  name = 'email',
+  placeholder = 'maya@linguistix.app',
+  errors,
+  ...props
+}: EmailFieldProp) {
   return (
     <Field className="flex flex-col gap-1">
-      <Label htmlFor="email" className="text-label-lg">
+      <Label htmlFor={id} className="text-label-lg">
         Email
       </Label>
       <Input
@@ -20,7 +26,7 @@ export function EmailField({ id = 'email', name = 'email', errors, ...props }: E
         type="email"
         name={name}
         autoComplete="email"
-        placeholder="maya@linguistix.app"
+        placeholder={placeholder}
         className="h-11 px-4 text-body-md md:text-body-md"
       />
       <FieldError errors={[errors]} />

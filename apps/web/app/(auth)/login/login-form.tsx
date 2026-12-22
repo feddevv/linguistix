@@ -69,7 +69,7 @@ export default function LoginForm() {
             Password
           </Label>
           <Link
-            href="#forgot-password"
+            href="/forgot-password"
             className={`text-label-md text-primary hover:underline focus-ring`}
           >
             Forgot password?

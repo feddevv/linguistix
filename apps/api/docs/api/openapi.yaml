@@ -101,7 +101,7 @@ info:
 
     ## Password reset
     1. `POST /api/auth/forgot-password` emails a verified user a link to
-       `{FRONTEND_URL}?token=<token>`, valid for 15 minutes.
+       `{FRONTEND_URL}/reset-password?token=<token>`, valid for 15 minutes.
     2. The frontend reads `token` from its URL and sends it, with the new
        password, to `POST /api/auth/reset-password`.
     3. The password is replaced and **every** session of the user is ended.
@@ -688,7 +688,7 @@ paths:
           and then the email is queued. The email verification token is not
           affected. If queueing fails, the response is `500` and the previous
           link no longer works.
-        - The link is `{FRONTEND_URL}?token=<token>`. The frontend must pass
+        - The link is `{FRONTEND_URL}/reset-password?token=<token>`. The frontend must pass
           `token` to `POST /api/auth/reset-password` as `verificationToken`.
         - Nothing else changes: the password and the sessions stay as they are
           until the reset is completed.
@@ -1215,7 +1215,7 @@ components:
       type: string
       description: |
         Token from the password reset link (the `token` query parameter of
-        `{FRONTEND_URL}?token=<token>`): 64 lower-case hex characters.
+        `{FRONTEND_URL}/reset-password?token=<token>`): 64 lower-case hex characters.
         Leading and trailing whitespace is trimmed before validation; the
         trimmed value must not be empty.
       minLength: 1
