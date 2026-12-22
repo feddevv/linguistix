@@ -469,13 +469,13 @@ paths:
               examples:
                 success:
                   summary: Signed in
-                  value: http://localhost:5173/
+                  value: http://localhost:8557/
                 cancelled:
                   summary: User cancelled on the consent screen
-                  value: http://localhost:5173/?error=CANCELED_AUTH
+                  value: http://localhost:8557/?error=CANCELED_AUTH
                 emailInUse:
                   summary: An email/password account already uses this email
-                  value: http://localhost:5173/?error=EMAIL_IN_USE
+                  value: http://localhost:8557/?error=EMAIL_IN_USE
             Set-Cookie:
               description: |
                 On success: the `accessToken` and `refreshToken` cookies (as in
@@ -559,13 +559,13 @@ paths:
               examples:
                 success:
                   summary: Email verified
-                  value: http://localhost:5173/verify-email?status=success
+                  value: http://localhost:8557/verify-email?status=success
                 invalidToken:
                   summary: Unknown, used or expired token
-                  value: http://localhost:5173/verify-email?error=INVALID_VERIFICATION_TOKEN
+                  value: http://localhost:8557/verify-email?error=INVALID_VERIFICATION_TOKEN
                 alreadyVerified:
                   summary: The email is already verified
-                  value: http://localhost:5173/verify-email?error=EMAIL_ALREADY_VERIFIED
+                  value: http://localhost:8557/verify-email?error=EMAIL_ALREADY_VERIFIED
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
