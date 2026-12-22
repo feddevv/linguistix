@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
-import VerifyEmailCard from './verify-email-card';
+import { registerSchema } from '@repo/shared';
+import CheckInboxCard from './check-inbox-card';
+import InvalidLinkCard from './invalid-link-card';
+import VerificationResultCard from './verification-result-card';
 
 export const metadata: Metadata = {
   title: 'Verify Email',
@@ -19,20 +22,19 @@ export default function VerifyEmailPage({ searchParams }: PageProps<'/verify-ema
 async function VerifyEmailContent({
   searchParams,
 }: Pick<PageProps<'/verify-email'>, 'searchParams'>) {
-  const { email } = await searchParams;
+  const { email, status, error } = await searchParams;
 
-  if (typeof email !== 'string' || email.length === 0) redirect('/register');
+  if (error === 'INVALID_VERIFICATION_TOKEN') return <InvalidLinkCard />;
+  if (error === 'EMAIL_ALREADY_VERIFIED')
+    return <VerificationResultCard variant="already-verified" />;
+  if (error !== undefined) return <VerificationResultCard variant="error" />;
+  if (status === 'success') return <VerificationResultCard variant="success" />;
 
-  const initialCooldown = await getVerificationCooldown(email);
+  const parsed = registerSchema.shape.email.safeParse(email);
+  if (!parsed.success) redirect('/register');
 
-  return (
-    <VerifyEmailCard
-      key={email}
-      variant="check-inbox"
-      email={email}
-      initialCooldown={initialCooldown}
-    />
-  );
+  const initialCooldown = await getVerificationCooldown(parsed.data);
+  return <CheckInboxCard key={parsed.data} email={parsed.data} initialCooldown={initialCooldown} />;
 }
 
 async function getVerificationCooldown(email: string): Promise<number> {
