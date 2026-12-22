@@ -13,7 +13,6 @@ import {
   resendVerificationSchema,
   resetPasswordSchema,
   verificationCooldownSchema,
-  verifyEmailSchema,
 } from './auth.schemas.js';
 import { redisClient } from '../../lib/redis.js';
 import { authLimiter, strictLimiter } from './auth.limiters.js';
@@ -60,11 +59,7 @@ router.get(
   authLimiter,
   authController.googleCallback,
 );
-router.get(
-  '/auth/verify-email',
-  validate({ query: verifyEmailSchema }),
-  authController.verifyEmail,
-);
+router.get('/auth/verify-email', authController.verifyEmail);
 
 router.post(
   '/auth/resend-verification',

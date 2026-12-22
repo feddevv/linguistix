@@ -11,7 +11,6 @@ export type OAuthQueryString = z.infer<typeof oauthSchema>;
 export const verifyEmailSchema = z.object({
   token: z.string().trim().min(1, 'Token is empty'),
 });
-export type VerifyEmailQueryString = z.infer<typeof verifyEmailSchema>;
 
 export const resendVerificationSchema = z.object({
   email: z
