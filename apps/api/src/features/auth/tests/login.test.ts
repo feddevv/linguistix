@@ -62,8 +62,18 @@ describe('POST /api/auth/login', () => {
           lastName: user.lastName,
           email: user.email,
           role: user.role,
+          isVerified: false,
         },
       });
+    });
+
+    it('reports isVerified: true for a verified user', async () => {
+      const user = await seedUser();
+      await pg.query('UPDATE users SET is_verified = TRUE WHERE id = $1;', [user.id]);
+
+      const res = await login(buildCredentials()).expect(200);
+
+      expect(res.body.user.isVerified).toBe(true);
     });
 
     it('never exposes the password, its hash or the tokens in the response body', async () => {

@@ -6,10 +6,7 @@ import { GoogleIcon } from '@/components/icons/google-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { EmailField } from '../email-field';
-import { PasswordField } from '../password-field';
-import { Label } from '@/components/ui/label';
-import { Field } from '@/components/ui/field';
+import LoginForm from './login-form';
 
 export const metadata: Metadata = {
   title: 'Sign In',
@@ -41,37 +38,7 @@ export default function LoginPage() {
             <Separator className="flex-1" />
           </div>
 
-          <form className="flex flex-col gap-4">
-            <EmailField />
-
-            <Field>
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="password" className="text-label-lg">
-                  Password
-                </Label>
-                <Link
-                  href="#forgot-password"
-                  className={`text-label-md text-primary hover:underline focus-ring`}
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <PasswordField
-                id="password"
-                name="password"
-                autoComplete="current-password"
-                required
-                placeholder="Enter your password"
-              />
-            </Field>
-
-            <Button
-              type="submit"
-              className="mt-1 h-10 w-full text-label-lg text-primary-foreground"
-            >
-              Sign in
-            </Button>
-          </form>
+          <LoginForm />
         </CardContent>
       </Card>
 

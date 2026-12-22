@@ -1,3 +1,5 @@
+import { redisClient } from '../../../lib/redis.js';
+import { verificationCooldownKey } from '../utils/cooldown.js';
 import { describe, it, beforeEach, afterAll, expect, vi } from 'vitest';
 import request from 'supertest';
 import { compare } from 'bcrypt';
@@ -336,9 +338,37 @@ describe('POST /api/auth/register', () => {
         );
       });
 
+      it('blocks resends until the registration cooldown expires', async () => {
+        const email = 'ada.lovelace@example.com';
+        const key = verificationCooldownKey(email);
+        await redisClient.SET(key, '1', { expiration: { type: 'EX', value: 10 } });
+        await register(buildUser({ email })).expect(201);
+
+        const ttl = await redisClient.TTL(key);
+        expect(ttl).toBeGreaterThan(50);
+        expect(ttl).toBeLessThanOrEqual(60);
+        const lookup = await request(app)
+          .post('/api/auth/verification-cooldown')
+          .send({ email })
+          .expect(200);
+        expect(lookup.body.retryAfter).toBeGreaterThan(0);
+        expect(lookup.body.retryAfter).toBeLessThanOrEqual(ttl);
+
+        const resend = () => request(app).post('/api/auth/resend-verification').send({ email });
+        const blocked = await resend().expect(429);
+        expect(blocked.body.errorCode).toBe('COOLDOWN');
+        expect(addToQueueMock).toHaveBeenCalledTimes(1);
+
+        await redisClient.DEL(key);
+        await resend().expect(200);
+        expect(addToQueueMock).toHaveBeenCalledTimes(2);
+      });
+
       it('creates a user even though the error occurs when sending the list', async () => {
         addToQueueMock.mockRejectedValueOnce(new Error('Unknown'));
-        await register(buildUser()).expect(500);
+        const email = 'ada.lovelace@example.com';
+        await register(buildUser({ email })).expect(500);
+        expect(await redisClient.EXISTS(verificationCooldownKey(email))).toBe(0);
 
         expect(await UserRepo.countUsers()).toBe(1);
       });

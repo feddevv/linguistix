@@ -13,6 +13,7 @@ import type {
   ForgotPasswordBody,
   VerifyEmailQueryString,
   ResetPasswordBody,
+  VerificationCooldownBody,
 } from './auth.schemas.js';
 import { AppError } from '../../errors/AppError.js';
 import type { ErrorCode } from '@repo/shared';
@@ -62,6 +63,7 @@ export async function login(
       lastName: user.lastName,
       email: user.email,
       role: user.role,
+      isVerified: user.isVerified,
     },
   });
 }
@@ -175,7 +177,8 @@ export async function resendVerification(
   await authService.resendVerification(req.body.email);
 
   res.json({
-    message: "If an account with this email exists and isn't verified yet, we've sent a new verification link.",
+    message:
+      "If an account with this email exists and isn't verified yet, we've sent a new verification link.",
   });
 }
 
@@ -186,7 +189,8 @@ export async function forgotPassword(
   await authService.forgotPassword(req.body.email);
 
   res.json({
-    message: "If an account with this email exists and is verified, we've sent a new password reset link.",
+    message:
+      "If an account with this email exists and is verified, we've sent a new password reset link.",
   });
 }
 
@@ -198,4 +202,17 @@ export async function resetPassword(
   await authService.resetPassword(verificationToken, newPassword);
 
   res.json({ message: 'Password has been reset' });
+}
+
+export async function getVerificationCooldown(
+  req: Request<unknown, unknown, VerificationCooldownBody>,
+  res: Response,
+) {
+  const { email } = req.body;
+
+  const cooldown = await authService.getVerificationCooldown(email);
+
+  res.json({
+    retryAfter: cooldown,
+  });
 }

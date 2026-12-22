@@ -1,3 +1,4 @@
+import { COOLDOWN_SECONDS, verificationCooldownKey } from './utils/cooldown.js';
 import { RefreshTokenRepo, VerificationTokenRepo } from './auth.repository.js';
 import type { LoginInput, RegisterInput } from '@repo/shared';
 import { compare, hash } from 'bcrypt';
@@ -10,6 +11,7 @@ import crypto from 'crypto';
 import { pg } from '../../lib/pg.js';
 import { daysFromNow, hashString } from './utils/index.js';
 import { emailQueue } from '../../jobs/queues/email.queue.js';
+import { redisClient } from '../../lib/redis.js';
 
 function issueRandomToken() {
   return crypto.randomBytes(32).toString('hex');
@@ -54,6 +56,9 @@ export async function register({ firstName, lastName, password, email, role }: R
   });
 
   await emailQueue.add('email-verification', { email: user.email, verificationToken });
+  await redisClient.SET(verificationCooldownKey(user.email), '1', {
+    expiration: { type: 'EX', value: COOLDOWN_SECONDS },
+  });
 
   return user;
 }
@@ -299,4 +304,10 @@ export async function resetPassword(verificationToken: string, newPassword: stri
   }
 
   await RefreshTokenRepo.revokeAll(consumed);
+}
+
+export async function getVerificationCooldown(email: string) {
+  const ttl = await redisClient.TTL(verificationCooldownKey(email));
+
+  return Math.max(ttl, 0);
 }

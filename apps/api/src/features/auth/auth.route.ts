@@ -1,3 +1,8 @@
+import {
+  COOLDOWN_SECONDS,
+  verificationCooldownKey,
+  resetPasswordCooldownKey,
+} from './utils/cooldown.js';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import * as authController from './auth.controller.js';
 import { validate } from '../../middlewares/validator.js';
@@ -7,6 +12,7 @@ import {
   oauthSchema,
   resendVerificationSchema,
   resetPasswordSchema,
+  verificationCooldownSchema,
   verifyEmailSchema,
 } from './auth.schemas.js';
 import { redisClient } from '../../lib/redis.js';
@@ -14,16 +20,16 @@ import { authLimiter, strictLimiter } from './auth.limiters.js';
 
 export const router: Router = Router();
 
-function checkCooldown(subject: string) {
+function checkCooldown(keyFor: (email: string) => string) {
   return async (
     req: Request<unknown, unknown, { email: string }>,
     res: Response,
     next: NextFunction,
   ) => {
-    const key = `cooldown:${req.body.email}:${subject}`;
+    const key = keyFor(req.body.email);
     const acquired = await redisClient.SET(key, '1', {
       condition: 'NX',
-      expiration: { type: 'EX', value: 60 },
+      expiration: { type: 'EX', value: COOLDOWN_SECONDS },
     });
     if (!acquired) {
       const ttl = await redisClient.TTL(key);
@@ -63,7 +69,7 @@ router.get(
 router.post(
   '/auth/resend-verification',
   validate({ body: resendVerificationSchema }),
-  checkCooldown('resend-email-verification'),
+  checkCooldown(verificationCooldownKey),
   strictLimiter,
   authController.resendVerification,
 );
@@ -71,7 +77,7 @@ router.post(
 router.post(
   '/auth/forgot-password',
   validate({ body: forgotPasswordSchema }),
-  checkCooldown('reset-password'),
+  checkCooldown(resetPasswordCooldownKey),
   strictLimiter,
   authController.forgotPassword,
 );
@@ -81,4 +87,10 @@ router.post(
   validate({ body: resetPasswordSchema }),
   strictLimiter,
   authController.resetPassword,
+);
+
+router.post(
+  '/auth/verification-cooldown',
+  validate({ body: verificationCooldownSchema }),
+  authController.getVerificationCooldown,
 );

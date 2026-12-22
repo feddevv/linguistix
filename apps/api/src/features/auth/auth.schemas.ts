@@ -46,3 +46,9 @@ export const resetPasswordSchema = z
   });
 
 export type ResetPasswordBody = z.infer<typeof resetPasswordSchema>;
+
+export const verificationCooldownSchema = z.object({
+  email: resendVerificationSchema.shape.email,
+});
+
+export type VerificationCooldownBody = z.infer<typeof verificationCooldownSchema>;
