@@ -14,18 +14,20 @@ info:
 
     | `errorCode`           | Status | Meaning                                                    |
     |-----------------------|--------|------------------------------------------------------------|
-    | `VALIDATION_ERROR`    | 400    | Body or query failed validation, or the JSON is malformed  |
+    | `VALIDATION_ERROR`    | 400    | Body, path or query failed validation, or the JSON is malformed  |
     | `VALIDATION_ERROR`    | 413    | Request body is larger than 100 KB                         |
     | `INVALID_CREDENTIALS` | 401    | Wrong email or password                                    |
     | `TOKEN_NOT_FOUND`     | 401    | Refresh token cookie is missing                            |
     | `UNAUTHORIZED`        | 401    | Access token cookie is missing                             |
     | `INVALID_TOKEN`       | 401    | Access or refresh token is invalid, expired or already used |
-    | `FORBIDDEN`           | 403    | The user's role is not allowed to call the endpoint        |
+    | `FORBIDDEN`           | 403    | The caller lacks the required role or room ownership       |
+    | `ROOM_NOT_FOUND`      | 404    | Room missing or hidden from a non-member                   |
+    | `ALREADY_MEMBER`      | 409    | User already belongs to the room                           |
     | `INVALID_VERIFICATION_TOKEN` | 400 | Password reset token is invalid, expired or already used |
     | `USER_NOT_FOUND`      | 404    | The user of the session or reset token, or a referenced user, does not exist |
     | `EMAIL_IN_USE`        | 409    | A user with this email already exists                      |
     | `REQUEST_LIMIT`       | 429    | The client IP exceeded a rate limit                        |
-    | `COOLDOWN`            | 429    | The same email was sent to this endpoint less than 60 seconds ago |
+    | `COOLDOWN`            | 429    | Verification or password reset cooldown is active          |
     | `SERVER_ERROR`        | 500    | Unexpected server error                                    |
 
     Validation errors report **only the first** failing rule. Fields are checked
@@ -57,8 +59,12 @@ info:
       and `POST /api/auth/reset-password`.
     - The auth and strict limits keep a **separate counter per endpoint**
       and IP, so requests to one endpoint do not use up the quota of another.
-    - **Per-email cooldown:** see `POST /api/auth/resend-verification` and
-      `POST /api/auth/forgot-password`.
+    - Body or query validation runs before the auth and strict limits.
+      Invalid inputs count only towards the global limit.
+    - Registration starts the same 60-second email cooldown as
+      `POST /api/auth/resend-verification`. Check it with
+      `POST /api/auth/verification-cooldown`. Password reset uses a separate
+      cooldown on `POST /api/auth/forgot-password`.
 
     Requests rejected by `express.json()` (malformed JSON, body over 100 KB)
     fail before the limiters and are not counted.
@@ -71,11 +77,12 @@ info:
 
     ## One-time tokens
     Email verification and password reset links carry a random token
-    (32 bytes, 64 lower-case hex characters). Only its SHA-256 hash is stored,
-    in Redis, with a lifetime of **15 minutes**. Each token can be used only
-    once, and only the latest token of a user for each purpose is valid:
-    issuing a new one invalidates the previous one. Verification and reset
-    tokens are separate; one cannot be used in place of the other.
+    (32 bytes, 64 lower-case hex characters). Redis token lookups use a SHA-256
+    hash with a **15-minute** lifetime. Email jobs carry the raw token.
+    Each token can be used once. Issuing a new token invalidates the previous
+    token for the same user and purpose. Concurrent issuances can overlap
+    because replacement takes multiple Redis operations. Verification and
+    reset tokens cannot be used interchangeably.
 
     ## Email verification
     Users who register with email and password start **unverified**.
@@ -85,8 +92,8 @@ info:
     previous one. Users who sign up with Google are verified from the start.
 
     Emails are sent **asynchronously** through a Redis-backed job queue: the
-    endpoints respond as soon as the email is queued. A failed send is retried
-    up to 3 times with exponential backoff (2 s, 4 s); delivery failures are
+    endpoints respond without waiting for delivery. The worker makes up to
+    three attempts with delays of 2 s and 4 s. Delivery failures are
     not reported to the client.
 
     Unverified users can currently log in and use the session like verified
@@ -164,18 +171,17 @@ paths:
           15 minutes is generated (see *One-time tokens*) and an email with the
           link `{BACKEND_URL}/api/auth/verify-email?token=<token>` is sent to
           the user (see `GET /api/auth/verify-email`).
-        - The user is saved first, then the token is stored in Redis, then the
-          email is queued. These steps are **not** atomic: if storing the token
-          or queueing the email fails (for example, Redis is unavailable), the
-          response is `500`, but the user **is** created and a new attempt to
+        - After saving the user, the server stores the token, queues the
+          email and starts a 60-second resend cooldown. Check the wait with
+          `POST /api/auth/verification-cooldown`. If any of these steps after
+          saving the user fails, the server returns `500`. A new attempt to
           register gets `409`. Use `POST /api/auth/resend-verification` to get
           a new link. Failures to deliver the queued email are not reported.
         - The user is **not** logged in; no cookies are set. Call `POST /api/auth/login`
           afterwards.
         - **Throttling:** besides the global limit, register is subject to the
           auth limit of 10 requests per 15 minutes per client IP, with its own
-          counter. It is checked **before** validation, so every attempt
-          counts.
+          counter. Only validated requests count towards this limit.
       requestBody:
         $ref: '#/components/requestBodies/RegisterRequest'
       responses:
@@ -205,8 +211,8 @@ paths:
           as in `POST /api/auth/register`; only the first error is returned.
         - `email` is lower-cased before lookup, so login is case-insensitive.
           `password` is trimmed before it is compared.
-        - Accounts created through Google sign-in have no password and cannot log
-          in here; they get the same `401` as a wrong password.
+        - Google accounts without a password get the same `401` as a wrong
+          password. They can set a password through the reset flow.
         - Users whose email is not verified yet can log in; verification is not
           checked.
         - On success, the response sets two cookies, both `HttpOnly`, `SameSite=Lax`
@@ -218,8 +224,7 @@ paths:
         - Unknown properties are silently ignored.
         - **Throttling:** besides the global limit, login is subject to the auth
           limit of 10 requests per 15 minutes per client IP, with its own
-          counter. It is checked **before** validation, so every attempt counts,
-          whether it succeeds, fails validation or has wrong credentials.
+          counter. Validated requests count even with incorrect credentials.
       requestBody:
         $ref: '#/components/requestBodies/LoginRequest'
       responses:
@@ -405,8 +410,8 @@ paths:
            - **No user found:** a new user is created with the Google email,
              `firstName` = Google `given_name` (or the full `name` when missing),
              `lastName` = Google `family_name` (or an empty string), no password,
-             `role: null`, and the email already **verified**. Such accounts can
-             only sign in with Google.
+             `role: null`, and the email already **verified**. The password
+             reset flow can later enable password login.
            - **User found by email but not linked to this Google account** (for
              example an email/password account): accounts are **not** linked; the
              browser is redirected with `error=EMAIL_IN_USE`.
@@ -520,8 +525,7 @@ paths:
           step fails. If the same token is sent in two concurrent requests,
           only one of them gets past step 2; the other gets
           `error=INVALID_VERIFICATION_TOKEN`.
-        - Only the latest token of a user is valid:
-          `POST /api/auth/resend-verification` replaces the previous one.
+        - `POST /api/auth/resend-verification` replaces the previous token.
         - Any unexpected error (for example, the database or Redis is
           unavailable) redirects with `error=SERVER_ERROR`. If it happens after
           step 2, the token is already used up; request a new one with
@@ -567,6 +571,47 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /api/auth/verification-cooldown:
+    post:
+      tags: [Email verification]
+      operationId: getVerificationCooldown
+      security: []
+      summary: Check the wait before resending a verification email
+      description: |
+        Reads the remaining cooldown for the lowercased email address without
+        changing it, looking up the account or sending an email. Only the
+        global IP limit applies. A zero value means the email cooldown has
+        cleared. IP limits may still prevent a resend.
+      requestBody:
+        $ref: '#/components/requestBodies/ResendVerificationRequest'
+      responses:
+        '200':
+          description: Seconds remaining until the verification cooldown expires.
+          headers:
+            RateLimit:
+              $ref: '#/components/headers/RateLimit'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [retryAfter]
+                properties:
+                  retryAfter:
+                    type: integer
+                    minimum: 0
+                    maximum: 60
+                    example: 42
+        '400':
+          $ref: '#/components/responses/EmailBadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /api/auth/resend-verification:
     post:
       tags: [Email verification]
@@ -595,17 +640,16 @@ paths:
 
         1. **Global limit:** 100 requests per minute per client IP (see
            *Rate limiting* above).
-        2. **Per-email cooldown:** one request per `email` value every 60
+        2. Validate the body and lowercase the email. Invalid input gets `400`.
+        3. **Per-email cooldown:** one request per `email` value every 60
            seconds, whether or not the account exists. A repeated request gets
            `429` with `errorCode: COOLDOWN` and `retryAfter` (seconds left) in
            the body; it does not count towards the strict limit. The cooldown
            is separate from `POST /api/auth/forgot-password`. See
            *Per-email cooldown* in `EmailCooldownTooManyRequests` for details.
-        3. **Strict limit:** 3 requests per 10 minutes per client IP, with its
+        4. **Strict limit:** 3 requests per 10 minutes per client IP, with its
            own counter. Requests over the limit get `429` with
            `errorCode: REQUEST_LIMIT` and a `Retry-After` header.
-        4. Validation. Invalid requests have already started the cooldown and
-           counted towards the strict limit.
       requestBody:
         $ref: '#/components/requestBodies/ResendVerificationRequest'
       responses:
@@ -636,7 +680,7 @@ paths:
           it does not reveal whether an account exists. An email is sent only
           when a user with this email exists and **is verified**. Unverified
           users get no email; they should verify first.
-        - Accounts created through Google sign-in are verified and have no
+        - Accounts created through Google sign-in start verified with no
           password. They also get a reset link, and resetting sets a password
           for them, so they can log in with `POST /api/auth/login` afterwards.
         - When an email is sent, a new reset token valid for 15 minutes first
@@ -653,15 +697,14 @@ paths:
         **Throttling.** Checks run in this order:
 
         1. **Global limit:** 100 requests per minute per client IP.
-        2. **Per-email cooldown:** one request per `email` value every 60
+        2. Validate the body and lowercase the email. Invalid input gets `400`.
+        3. **Per-email cooldown:** one request per `email` value every 60
            seconds, separate from the cooldown of
            `POST /api/auth/resend-verification`. A repeated request gets `429`
            with `errorCode: COOLDOWN` and `retryAfter` in the body; it does
            not count towards the strict limit.
-        3. **Strict limit:** 3 requests per 10 minutes per client IP, with its
+        4. **Strict limit:** 3 requests per 10 minutes per client IP, with its
            own counter.
-        4. Validation. Invalid requests have already started the cooldown and
-           counted towards the strict limit.
       requestBody:
         $ref: '#/components/requestBodies/ForgotPasswordRequest'
       responses:
@@ -700,7 +743,7 @@ paths:
 
         1. The token is looked up by its SHA-256 hash and **consumed** in the
            same step. It must exist, be unused, not expired (tokens live
-           15 minutes) and be the latest reset token of its user. Otherwise
+           15 minutes) and belong to the reset-password flow. Otherwise
            the response is `400` with `errorCode: INVALID_VERIFICATION_TOKEN`.
         2. The new password is hashed like in `POST /api/auth/register`.
         3. The password of the user is replaced. If the user no longer
@@ -708,10 +751,11 @@ paths:
         4. **All** sessions of the user are ended (their refresh tokens are
            deleted).
 
-        - Each token can be used only once. Because it is consumed in step 1,
-          it cannot be used again after a `404` or `500` either; request a new
-          link with `POST /api/auth/forgot-password`. On `404` or `500` the
-          password and the sessions are not changed.
+        - Once consumed, the token cannot be reused, even if a later step
+          fails. Request a new link with `POST /api/auth/forgot-password`.
+          The password update commits before refresh tokens are revoked.
+          If revocation fails, the server returns `500` and the new password
+          is already in effect.
         - If the same token is sent in two concurrent requests, only one of
           them succeeds; the other gets `400`.
         - The new password may be the same as the old one.
@@ -723,8 +767,8 @@ paths:
         - Unknown properties are silently ignored.
         - **Throttling:** besides the global limit, this endpoint is subject to
           the strict limit of 3 requests per 10 minutes per client IP, with its
-          own counter. It is checked **before** validation, so every attempt
-          counts. There is no per-email cooldown.
+          own counter. Only validated requests count towards this limit.
+          There is no per-email cooldown.
       requestBody:
         $ref: '#/components/requestBodies/ResetPasswordRequest'
       responses:
@@ -963,8 +1007,8 @@ components:
       type: string
       description: |
         User role, or `null` for a user who signed up with Google and has not
-        picked a role yet. `POST /api/auth/register` and `POST /api/auth/login`
-        always return a non-null role.
+        picked a role yet. Registration requires a role. Login may return
+        `null` after a Google user sets a password.
       enum: [student, teacher, null]
       nullable: true
       example: student
@@ -1070,7 +1114,7 @@ components:
         email:
           $ref: '#/components/schemas/Email'
         role:
-          $ref: '#/components/schemas/NullableRole'
+          $ref: '#/components/schemas/Role'
 
     UserResponse:
       type: object
@@ -1101,9 +1145,11 @@ components:
             id:
               $ref: '#/components/schemas/UserId'
             firstName:
-              $ref: '#/components/schemas/FirstName'
+              type: string
+              maxLength: 100
             lastName:
-              $ref: '#/components/schemas/LastName'
+              type: string
+              maxLength: 100
             email:
               $ref: '#/components/schemas/Email'
             role:
@@ -1125,7 +1171,7 @@ components:
 
     ResendVerificationInput:
       type: object
-      description: Email address to send a new verification link to.
+      description: Email address for verification resend or cooldown lookup.
       required: [email]
       properties:
         email:
@@ -1463,9 +1509,11 @@ components:
             id:
               $ref: '#/components/schemas/UserId'
             firstName:
-              $ref: '#/components/schemas/FirstName'
+              type: string
+              maxLength: 100
             lastName:
-              $ref: '#/components/schemas/LastName'
+              type: string
+              maxLength: 100
 
     RoomsListResponse:
       type: object
@@ -1542,9 +1590,11 @@ components:
             id:
               $ref: '#/components/schemas/UserId'
             firstName:
-              $ref: '#/components/schemas/FirstName'
+              type: string
+              maxLength: 100
             lastName:
-              $ref: '#/components/schemas/LastName'
+              type: string
+              maxLength: 100
         membersCount:
           type: integer
           minimum: 1
@@ -2316,7 +2366,7 @@ components:
 
     ResendVerificationSuccess:
       description: |
-        Request accepted. A verification email was sent only if an unverified
+        Request accepted. A verification email was queued only if an unverified
         user with this email exists.
       headers:
         RateLimit:
@@ -2332,7 +2382,7 @@ components:
 
     ForgotPasswordSuccess:
       description: |
-        Request accepted. A password reset email was sent only if a verified
+        Request accepted. A password reset email was queued only if a verified
         user with this email exists.
       headers:
         RateLimit:
@@ -2467,11 +2517,9 @@ components:
     EmailBadRequest:
       description: |
         The body is not valid JSON or fails validation. The `errorCode` is
-        always `VALIDATION_ERROR`. Validation runs **after** the per-email
-        cooldown and the strict limit, so a rejected request has already
-        started the cooldown for its `email` value and counted towards the
-        strict limit. A request with no body at all gets `500` (see
-        `EmailCooldownInternalServerError`).
+        always `VALIDATION_ERROR`. Missing or non-JSON bodies also fail
+        validation. These requests do not start a cooldown or count towards
+        the strict limit.
       content:
         application/json:
           schema:
@@ -2503,16 +2551,10 @@ components:
         The request is throttled by the global limit, the per-email cooldown or
         the strict limit. No email is sent.
 
-        **Per-email cooldown.** The cooldown key is the `email` value exactly
-        as sent, before validation and lower-casing:
-
-        - `Ada@Example.com` and `ada@example.com` have separate cooldowns.
-        - Bodies without a string `email` (for example `{}`, `[]` or
-          `{"email": null}`) share one cooldown across **all** clients: after
-          the first such request, the next ones within 60 seconds get
-          `COOLDOWN` instead of a `400`.
-        - The cooldowns of `POST /api/auth/resend-verification` and
-          `POST /api/auth/forgot-password` are independent.
+        The server lowercases validated addresses, so `Ada@Example.com` and
+        `ada@example.com` share a cooldown. Registration starts the verification
+        cooldown. Password reset has a separate cooldown. A request that
+        reaches the strict limit has already started its email cooldown.
       headers:
         Retry-After:
           $ref: '#/components/headers/RetryAfter'
@@ -2539,11 +2581,8 @@ components:
 
     EmailCooldownInternalServerError:
       description: |
-        Unexpected server error, as in `InternalServerError`. It is also
-        returned when the request has **no body** or its `Content-Type` is not
-        JSON, because the per-email cooldown reads `email` before the body is
-        validated. When the error happens after the new token was
-        stored, the previous link no longer works.
+        If the server fails after storing the new token, the previous link
+        no longer works. The cooldown may still be active.
       content:
         application/json:
           schema:
