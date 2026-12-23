@@ -121,16 +121,18 @@ export async function google(req: Request, res: Response) {
 
 export async function googleCallback(req: Request, res: Response) {
   const { code, state: queryState, error } = req.validatedQuery as OAuthQueryString;
+  const paths = ['login'];
+
   if (error) {
     if (error === 'access_denied') {
-      return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'CANCELED_AUTH', ['login']));
-    } else return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'SERVER_ERROR'));
+      return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'CANCELED_AUTH', paths));
+    } else return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'SERVER_ERROR', ['login']));
   }
 
   const cookieState = req.cookies['google-oauth-state'] as string | undefined;
 
   if (!cookieState || !queryState || cookieState !== queryState) {
-    return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'INVALID_STATE'));
+    return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'INVALID_STATE', paths));
   }
 
   res.clearCookie('google-oauth-state', {
@@ -141,7 +143,7 @@ export async function googleCallback(req: Request, res: Response) {
   });
 
   if (!code) {
-    return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'INVALID_GRANT'));
+    return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'INVALID_GRANT', paths));
   }
 
   try {
@@ -153,10 +155,10 @@ export async function googleCallback(req: Request, res: Response) {
     res.redirect(process.env.FRONTEND_URL!);
   } catch (err) {
     if (err instanceof AppError) {
-      return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, err.errorCode));
+      return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, err.errorCode, paths));
     }
     console.error(err);
-    res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'SERVER_ERROR'));
+    res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'SERVER_ERROR', paths));
   }
 }
 
