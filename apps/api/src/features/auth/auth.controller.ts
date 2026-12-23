@@ -1,5 +1,7 @@
 import type { Request, Response } from 'express';
 import type {
+  ForgotPasswordInput,
+  ResetPasswordInput,
   LoginInput,
   LoginResponseDTO,
   RegisterInput,
@@ -11,8 +13,6 @@ import { verifyEmailSchema } from './auth.schemas.js';
 import type {
   OAuthQueryString,
   ResendVerificationBody,
-  ForgotPasswordBody,
-  ResetPasswordBody,
   VerificationCooldownBody,
 } from './auth.schemas.js';
 import { AppError } from '../../errors/AppError.js';
@@ -187,7 +187,7 @@ export async function resendVerification(
 }
 
 export async function forgotPassword(
-  req: Request<unknown, unknown, ForgotPasswordBody>,
+  req: Request<unknown, unknown, ForgotPasswordInput>,
   res: Response,
 ) {
   await authService.forgotPassword(req.body.email);
@@ -199,7 +199,7 @@ export async function forgotPassword(
 }
 
 export async function resetPassword(
-  req: Request<unknown, unknown, ResetPasswordBody>,
+  req: Request<unknown, unknown, ResetPasswordInput>,
   res: Response,
 ) {
   const { newPassword, verificationToken } = req.body;

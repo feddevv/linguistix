@@ -6,12 +6,15 @@ import {
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import * as authController from './auth.controller.js';
 import { validate } from '../../middlewares/validator.js';
-import { loginSchema, registerSchema } from '@repo/shared';
 import {
   forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from '@repo/shared';
+import {
   oauthSchema,
   resendVerificationSchema,
-  resetPasswordSchema,
   verificationCooldownSchema,
 } from './auth.schemas.js';
 import { redisClient } from '../../lib/redis.js';

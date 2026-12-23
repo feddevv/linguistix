@@ -7,11 +7,17 @@ import { UserRepo } from '../../user/user.repository.js';
 import { clearThrottling, clearVerificationTokens, randomIp } from './utils/utils.js';
 import { expectErrorBody } from './utils/expects.js';
 import { emailQueue } from '../../../jobs/queues/email.queue.js';
+import { transporter } from '../../../lib/transporter.js';
+import { sendResetPassword } from '../../../shared/services/email.service.js';
 import { seedUser } from './utils/seeds.js';
 
 const ENDPOINT = '/api/auth/forgot-password';
 const GENERIC_MESSAGE =
   "If an account with this email exists and is verified, we've sent a new password reset link.";
+
+vi.mock('../../../lib/transporter.js', () => ({
+  transporter: { sendMail: vi.fn() },
+}));
 
 vi.mock('../../../jobs/queues/email.queue.ts', () => ({
   emailQueue: { add: vi.fn() },
@@ -44,6 +50,7 @@ async function seedVerifiedUser() {
 
 beforeEach(async () => {
   addToQueueMock.mockReset();
+  vi.mocked(transporter.sendMail).mockClear();
   await clearThrottling();
   await clearVerificationTokens();
   await pg.query('TRUNCATE TABLE users CASCADE;');
@@ -81,6 +88,13 @@ describe('POST /api/auth/forgot-password', () => {
       const user = await seedVerifiedUser();
 
       await forgotPassword({ email: user.email }).expect(200);
+
+      await sendResetPassword(user.email, sentToken());
+      const link = new URL('/reset-password', process.env.FRONTEND_URL);
+      link.searchParams.set('token', sentToken());
+      expect(transporter.sendMail).toHaveBeenCalledWith(
+        expect.objectContaining({ to: user.email, text: expect.stringContaining(link.href) }),
+      );
 
       await resetPassword(sentToken()).expect(200);
     });

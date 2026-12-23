@@ -65,6 +65,28 @@ export const loginSchema = z.object({
   password: registerSchema.shape.password,
 });
 
+export const forgotPasswordSchema = z.object({
+  email: registerSchema.shape.email,
+});
+
+export const verificationTokenSchema = z.string().trim().min(1, 'Token is empty');
+
+export const resetPasswordSchema = z
+  .object({
+    verificationToken: verificationTokenSchema,
+    newPassword: registerSchema.shape.password,
+    confirmPassword: registerSchema.shape.confirmPassword,
+  })
+  .superRefine(({ newPassword, confirmPassword }, ctx) => {
+    if (newPassword !== confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        message: "Passwords don't match",
+        path: ['confirmPassword'],
+      });
+    }
+  });
+
 export const createRoomSchema = z.object({
   roomName: z
     .string({
