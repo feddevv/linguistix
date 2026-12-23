@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
+import type { ErrorCode } from '@repo/shared';
 import { GoogleIcon } from '@/components/icons/google-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,7 +14,32 @@ export const metadata: Metadata = {
   title: 'Sign In',
 };
 
-export default function LoginPage() {
+const googleSignInMessages = {
+  CANCELED_AUTH: 'Google sign-in was canceled.',
+  INVALID_STATE: 'Your sign-in session is invalid or has expired. Please try again.',
+  INVALID_GRANT: 'We couldn’t complete Google sign-in. Please try again.',
+  EMAIL_UNVERIFIED: 'Verify your email address with Google before signing in.',
+  EMAIL_IN_USE:
+    'An account with this email already exists. Try signing in with your email and password.',
+  SERVER_ERROR: 'Something went wrong during Google sign-in. Please try again later.',
+} satisfies Partial<Record<ErrorCode, string>>;
+
+async function GoogleSignInMessage({ searchParams }: Pick<PageProps<'/login'>, 'searchParams'>) {
+  const { error } = await searchParams;
+  if (typeof error !== 'string' || !Object.hasOwn(googleSignInMessages, error)) return null;
+
+  const canceled = error === 'CANCELED_AUTH';
+  return (
+    <p
+      role={canceled ? 'status' : 'alert'}
+      className={`text-center text-body-sm ${canceled ? 'text-muted-foreground' : 'text-destructive'}`}
+    >
+      {googleSignInMessages[error as keyof typeof googleSignInMessages]}
+    </p>
+  );
+}
+
+export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <div className="flex flex-col items-center gap-2 text-center">
@@ -27,6 +54,10 @@ export default function LoginPage() {
 
       <Card className="rounded-xl py-6 shadow-none ring-border [--card-spacing:--spacing(6)]">
         <CardContent className="flex flex-col gap-6">
+          <Suspense>
+            <GoogleSignInMessage searchParams={searchParams} />
+          </Suspense>
+
           <Button
             asChild
             variant="outline"
