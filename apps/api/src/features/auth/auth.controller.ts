@@ -21,8 +21,14 @@ import type { ErrorCode } from '@repo/shared';
 const ACCESS_TOKEN_EXPIRES_AT = 15 * 60 * 1000;
 const REFRESH_TOKEN_EXPIRES_AT = 15 * 24 * 60 * 60 * 1000;
 
-function buildErrorUrl(baseUrl: string, error: ErrorCode) {
+function buildErrorUrl(baseUrl: string, error: ErrorCode, paths?: string[]) {
   const url = new URL(baseUrl);
+
+  if (paths) {
+    for (const path of paths) {
+      url.pathname += `${path}/`;
+    }
+  }
 
   url.searchParams.append('error', error);
 
@@ -117,7 +123,7 @@ export async function googleCallback(req: Request, res: Response) {
   const { code, state: queryState, error } = req.validatedQuery as OAuthQueryString;
   if (error) {
     if (error === 'access_denied') {
-      return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'CANCELED_AUTH'));
+      return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'CANCELED_AUTH', ['login']));
     } else return res.redirect(buildErrorUrl(process.env.FRONTEND_URL!, 'SERVER_ERROR'));
   }
 
