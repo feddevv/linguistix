@@ -28,6 +28,11 @@
   --color-card: var(--card);
   --color-primary-hover: var(--primary-hover);
 
+  --color-success: #dcfce7;
+  --color-success-foreground: #14532d;
+  --color-warning: #fef3c7;
+  --color-warning-foreground: #78350f;
+
   /* Linguistix corner scale */
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -36,14 +41,36 @@
   --radius-2xl: 16px;
 
   /* Linguistix type scale (see DESIGN.md §3) */
+  --text-display-lg: 52px;
+  --text-display-lg--line-height: 58px;
+  --text-display-lg--letter-spacing: -1.2px;
+  --text-display-lg--font-weight: 800;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.6px;
+  --text-display-lg-mobile--font-weight: 800;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.6px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile--letter-spacing: -0.4px;
+  --text-headline-lg-mobile--font-weight: 700;
   --text-headline-md: 24px;
   --text-headline-md--line-height: 30px;
   --text-headline-md--letter-spacing: -0.3px;
   --text-headline-md--font-weight: 700;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--letter-spacing: -0.2px;
+  --text-title-lg--font-weight: 700;
   --text-title-md: 16px;
   --text-title-md--line-height: 24px;
   --text-title-md--letter-spacing: -0.1px;
   --text-title-md--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
   --text-body-md: 15px;
   --text-body-md--line-height: 24px;
   --text-body-sm: 13px;
@@ -55,6 +82,10 @@
   --text-label-md--line-height: 16px;
   --text-label-md--letter-spacing: 0.2px;
   --text-label-md--font-weight: 600;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.3px;
+  --text-label-sm--font-weight: 500;
 }
 
 /* Linguistix palette mapped onto shadcn roles (see DESIGN.md §2) */
