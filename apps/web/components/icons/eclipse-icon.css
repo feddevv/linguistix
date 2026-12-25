@@ -1,0 +1,32 @@
+.eclipse-disc,
+.eclipse-rays {
+  transform-origin: center;
+}
+
+.eclipse-disc {
+  transform: scale(0.57);
+}
+
+.eclipse-shadow {
+  transform: translate(10px, -10px);
+}
+
+[data-theme='dark'] .eclipse-disc,
+[data-theme='dark'] .eclipse-shadow {
+  transform: none;
+}
+
+[data-theme='dark'] .eclipse-rays {
+  transform: rotate(45deg) scale(0.6);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eclipse-disc,
+  .eclipse-shadow,
+  .eclipse-rays {
+    transition:
+      transform 220ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 150ms ease-out;
+  }
+}
