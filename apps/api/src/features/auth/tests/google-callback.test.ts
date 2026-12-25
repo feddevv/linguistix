@@ -50,7 +50,7 @@ function callback(query: Record<string, string>, stateCookie: string | null = ST
 }
 
 function errorRedirect(error: ErrorCode) {
-  return `${FRONTEND_URL}?error=${error}`;
+  return `${FRONTEND_URL}login/?error=${error}`;
 }
 
 function seedUser(overrides: { googleId?: string; email?: string; password?: string } = {}) {
