@@ -112,7 +112,7 @@
   --ring: #0037b0;
 }
 
-.dark {
+[data-theme='dark'] {
   --background: #11131b;
   --foreground: #e2e1ed;
   --card: #11131b;

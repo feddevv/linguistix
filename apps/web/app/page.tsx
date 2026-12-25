@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { features, home, room } from './_home/content';
 import { Features } from './_home/features';
 import { RoomPreview } from './_home/room-preview';
+import { ThemeButton } from './_home/theme-button';
 
 export const metadata: Metadata = {
   title: 'Home',
@@ -27,9 +28,10 @@ export default function HomePage() {
               height={32}
               className="size-8 object-contain"
             />
-            <span className="max-[360px]:sr-only">{home.brand}</span>
+            <span className="max-[400px]:sr-only">{home.brand}</span>
           </Link>
           <nav aria-label="Primary actions" className="flex items-center gap-2">
+            <ThemeButton />
             <Button
               asChild
               variant="ghost"

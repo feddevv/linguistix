@@ -3,6 +3,7 @@ import { Instrument_Sans, Mulish, Spline_Sans_Mono } from 'next/font/google';
 import './globals.css';
 import Providers from './providers';
 import { Toaster } from '@/components/ui/sonner';
+import { ThemeProvider } from 'next-themes';
 
 const mulish = Mulish({
   variable: '--font-mulish',
@@ -31,10 +32,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${mulish.variable} ${instrumentSans.variable} ${splineSansMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <Providers>{children}</Providers>
+        <Providers>
+          <ThemeProvider>{children}</ThemeProvider>
+        </Providers>
         <Toaster />
       </body>
     </html>
