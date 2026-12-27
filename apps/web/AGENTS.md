@@ -51,3 +51,39 @@ Frontend-specific guidance. General architecture, commands and conventions are i
 
 - Reuse Zod schemas and DTO types from `@repo/shared` (`"@repo/shared": "workspace:*"` + `transpilePackages` in `next.config.ts` if importing raw TS from `src/`).
 - Auth lives in `HttpOnly` cookies set by the API; include `credentials: 'include'` on browser requests.
+
+## Testing
+
+### Tools
+
+- Vitest — test runner and unit testing.
+- React Testing Library (RTL) — component and integration testing.
+- MSW — API mocking.
+- Playwright — end-to-end testing.
+
+### General Principles
+
+- Test observable behavior, not implementation details.
+- Write tests based on the expected behavior and requirements, not the current implementation. Tests must expose existing bugs rather than accommodate them.
+- If the expected behavior is unclear, ask for clarification instead of making assumptions.
+- If the test level (unit, integration, or E2E) is not specified, propose an appropriate level, explain why, and wait for confirmation.
+- Avoid unnecessary duplication of test coverage across different test levels.
+- Do not modify existing assertions or production code solely to make failing tests pass.
+
+### API Mocking
+
+- Use MSW to mock API requests in component and integration tests.
+- Use shared MSW handlers for common successful responses.
+- Override handlers within individual tests for scenario-specific responses, such as errors or empty results.
+- Do not reproduce backend business logic in MSW handlers.
+- Use `../api/docs/api/openapi.yaml` as the primary reference for API contracts, including request and response schemas and HTTP status codes.
+- If the API contract is unclear or inconsistent with the implementation, report the discrepancy.
+
+### Test Quality
+
+- Prefer accessible queries such as `getByRole` and `getByLabelText` over test IDs when possible.
+- Use `@testing-library/user-event` to simulate user interactions in RTL tests.
+- Cover relevant successful scenarios, error scenarios, and edge cases.
+- Keep tests independent, deterministic, and readable.
+- Avoid arbitrary delays and fixed timeouts when waiting for asynchronous behavior.
+- Follow existing test structure and naming conventions.
