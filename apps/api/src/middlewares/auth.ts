@@ -9,17 +9,17 @@ export interface AuthUser {
   role: Role | null;
 }
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+export function readAuthUser(req: Request): AuthUser | undefined {
   const raw: unknown = req.cookies?.accessToken;
   const token = typeof raw === 'string' && raw.length > 0 ? raw : undefined;
 
-  if (!token) throw new AppError('UNAUTHORIZED', 'Authentication required');
+  if (!token) return;
 
   let payload: unknown;
   try {
     payload = jwt.verify(token, process.env.SECRET_KEY!);
   } catch {
-    throw new AppError('INVALID_TOKEN', 'Invalid or expired access token');
+    return;
   }
 
   if (
@@ -28,12 +28,24 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
     typeof (payload as { id?: unknown }).id !== 'string' ||
     typeof (payload as { email?: unknown }).email !== 'string'
   ) {
-    throw new AppError('INVALID_TOKEN', 'Invalid or expired access token');
+    return;
   }
 
   const { id, email, role } = payload as AuthUser;
-  req.user = { id, email, role: role ?? null };
+  return { id, email, role: role ?? null };
+}
 
+export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+  const user = req.user ?? readAuthUser(req);
+  if (!user) {
+    const token: unknown = req.cookies?.accessToken;
+    if (typeof token === 'string' && token.length > 0) {
+      throw new AppError('INVALID_TOKEN', 'Invalid or expired access token');
+    }
+    throw new AppError('UNAUTHORIZED', 'Authentication required');
+  }
+
+  req.user = user;
   next();
 }
 

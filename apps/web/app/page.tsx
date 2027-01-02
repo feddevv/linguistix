@@ -4,9 +4,11 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { features, home, room } from './_home/content';
-import { Features } from './_home/features';
-import { RoomPreview } from './_home/room-preview';
-import { ThemeButton } from './_home/theme-button';
+import { Features } from './_home/_components/features';
+import { RoomPreview } from './_home/_components/room-preview';
+import { ThemeButton } from './_home/_components/theme-button';
+import AuthHydrate from '@/features/auth/components/AuthHydrate';
+import UserMenu, { GuestOnly } from './_home/_components/user-menu';
 
 export const metadata: Metadata = {
   title: 'Home',
@@ -32,16 +34,9 @@ export default function HomePage() {
           </Link>
           <nav aria-label="Primary actions" className="flex items-center gap-2">
             <ThemeButton />
-            <Button
-              asChild
-              variant="ghost"
-              className="h-9 px-2 text-label-lg text-muted-foreground sm:px-4"
-            >
-              <Link href="/login">{home.login}</Link>
-            </Button>
-            <Button asChild className="h-10 px-3 text-label-lg sm:px-6">
-              <Link href="/register">{home.register}</Link>
-            </Button>
+            <AuthHydrate>
+              <UserMenu />
+            </AuthHydrate>
           </nav>
         </div>
       </header>
@@ -56,9 +51,13 @@ export default function HomePage() {
               {home.introduction}
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-1">
-              <Button asChild className="h-10 px-6 text-label-lg">
-                <Link href="/register">{home.create}</Link>
-              </Button>
+              <AuthHydrate>
+                <GuestOnly>
+                  <Button asChild className="h-10 px-6 text-label-lg">
+                    <Link href="/register">{home.create}</Link>
+                  </Button>
+                </GuestOnly>
+              </AuthHydrate>
               <Button asChild variant="outline" className="h-10 px-6 text-label-lg">
                 <a href="#features">{home.learn}</a>
               </Button>
@@ -75,9 +74,13 @@ export default function HomePage() {
               <h2 className="font-heading text-headline-md text-balance">{home.invitation}</h2>
               <p className="text-body-md text-pretty text-muted-foreground">{home.offer}</p>
             </div>
-            <Button asChild className="h-10 px-6 text-label-lg">
-              <Link href="/register">{home.createFree}</Link>
-            </Button>
+            <AuthHydrate>
+              <GuestOnly>
+                <Button asChild className="h-10 px-6 text-label-lg">
+                  <Link href="/register">{home.createFree}</Link>
+                </Button>
+              </GuestOnly>
+            </AuthHydrate>
           </div>
         </section>
       </main>

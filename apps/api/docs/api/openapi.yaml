@@ -26,7 +26,7 @@ info:
     | `INVALID_VERIFICATION_TOKEN` | 400 | Password reset token is invalid, expired or already used |
     | `USER_NOT_FOUND`      | 404    | The user of the session or reset token, or a referenced user, does not exist |
     | `EMAIL_IN_USE`        | 409    | A user with this email already exists                      |
-    | `REQUEST_LIMIT`       | 429    | The client IP exceeded a rate limit                        |
+    | `REQUEST_LIMIT`       | 429    | The client exceeded a rate limit                           |
     | `COOLDOWN`            | 429    | Verification or password reset cooldown is active          |
     | `SERVER_ERROR`        | 500    | Unexpected server error                                    |
 
@@ -44,13 +44,16 @@ info:
     `TooManyRequests` schema).
 
     ## Rate limiting
-    Limits are counted per client IP (IPv6 addresses are grouped by `/56`
+    By default, limits are counted per client IP (IPv6 addresses are grouped by `/56`
     subnet) and stored in Redis. The server trusts **one** proxy hop: the
     client IP is the last entry of `X-Forwarded-For`, or the socket address
     when the header is missing.
 
-    - **Global limit:** 100 requests per minute, shared by every route
-      (including unknown routes and, in development, `/api/docs`).
+    - **Global limit:** 100 requests per minute per IP across all routes except
+      authenticated `GET /api/me` requests. This includes unknown routes and,
+      in development, `/api/docs`.
+    - **Profile limit:** 100 authenticated `GET /api/me` requests per minute
+      per user ID. Missing or invalid access tokens use the global IP limit.
     - **Auth limit:** 10 requests per 15 minutes, applied to
       `POST /api/auth/register`, `POST /api/auth/login` and
       `GET /api/auth/google/callback`.
@@ -71,7 +74,7 @@ info:
 
     Every counted response carries the `RateLimit` and `RateLimit-Policy`
     headers (IETF draft 08), one entry per limiter that applies, for example
-    `"100-in-1min"`, `"10-in-15min"` and `"3-in-10min"`. A request over an IP
+    `"100-in-1min"`, `"10-in-15min"` and `"3-in-10min"`. A request over a rate
     limit gets `429` with `errorCode: REQUEST_LIMIT` and a `Retry-After`
     header.
 
@@ -141,6 +144,8 @@ tags:
     description: Setting a new password through an emailed link
   - name: Google OAuth
     description: Sign-in with a Google account
+  - name: User
+    description: The signed-in user's profile
   - name: Rooms
     description: Classrooms owned by a teacher, with their members
 
@@ -780,6 +785,29 @@ paths:
           $ref: '#/components/responses/ResetPasswordUserNotFound'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/me:
+    get:
+      tags: [User]
+      operationId: getMe
+      security:
+        - accessTokenCookie: []
+      summary: Get my profile
+      description: |
+        Returns the latest account details for the signed-in user, including
+        changes made since login. Available to users with or without a role.
+        This request leaves the session cookies unchanged.
+      responses:
+        '200':
+          $ref: '#/components/responses/GetMeSuccess'
+        '401':
+          $ref: '#/components/responses/AccessUnauthorized'
+        '404':
+          $ref: '#/components/responses/GetMeUserNotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -1765,6 +1793,36 @@ components:
       example: 42
 
   responses:
+    GetMeSuccess:
+      description: The signed-in user's current profile.
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            enum: [no-store]
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LoginResponse'
+          example:
+            user:
+              id: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f09
+              firstName: Grace
+              lastName: Hopper
+              email: grace@example.com
+              role: teacher
+              isVerified: true
+
+    GetMeUserNotFound:
+      description: The account identified by the access token no longer exists.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: USER_NOT_FOUND
+            message: User doesn't exist
+
     ListRoomsSuccess:
       description: The user's rooms. No cookies are set.
       content:
@@ -2593,7 +2651,7 @@ components:
 
     TooManyRequests:
       description: |
-        The client IP exceeded a rate limit (see *Rate limiting*). The request
+        The client exceeded a rate limit (see *Rate limiting*). The request
         is not processed.
       headers:
         Retry-After:

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import LoginForm from './login-form';
+import { requireGuest } from '@/features/auth/guards';
 
 export const metadata: Metadata = {
   title: 'Sign In',
@@ -39,7 +40,9 @@ async function GoogleSignInMessage({ searchParams }: Pick<PageProps<'/login'>, '
   );
 }
 
-export default function LoginPage({ searchParams }: PageProps<'/login'>) {
+export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
+  await requireGuest();
+
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <div className="flex flex-col items-center gap-2 text-center">

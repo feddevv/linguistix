@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { toast } from 'sonner';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { currentUserQueryOptions } from '@/features/auth/config/queries';
 import { loginResponse } from '@/test/mocks/fixtures/auth';
 import { loginUrl } from '@/test/mocks/handlers/auth';
 import { server } from '@/test/mocks/server';
@@ -23,8 +24,9 @@ function renderForm() {
   server.events.on('request:start', recordRequest);
   onTestFinished(() => server.events.removeListener('request:start', recordRequest));
 
+  const client = new QueryClient();
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <LoginForm />
     </QueryClientProvider>,
   );
@@ -39,7 +41,7 @@ function renderForm() {
     await user.click(submit);
   }
 
-  return { user, email, password, submit, signIn, requests };
+  return { user, email, password, submit, signIn, requests, client };
 }
 
 describe('login validation', () => {
@@ -83,10 +85,12 @@ describe('login validation', () => {
 
 describe('signing in', () => {
   it('posts normalized credentials and redirects verified users home', async () => {
-    const { signIn, requests } = renderForm();
+    const { signIn, requests, client } = renderForm();
+    client.setQueryData(currentUserQueryOptions.queryKey, null);
     await signIn('Ada@Example.COM', ' secret ');
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+    expect(client.getQueryData(currentUserQueryOptions.queryKey)).toEqual(loginResponse);
     expect(requests).toHaveLength(1);
     expect(requests[0].method).toBe('POST');
     expect(requests[0].credentials).toBe('include');

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -12,6 +12,7 @@ import { LoginInput, LoginResponseDTO, loginSchema } from '@repo/shared';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
+import { currentUserQueryOptions } from '@/features/auth/config/queries';
 import { api } from '@/lib/axios';
 import { isErrorResponse } from '@/lib/errors';
 import { EmailField } from '../email-field';
@@ -27,6 +28,7 @@ export default function LoginForm() {
     resolver: zodResolver(loginSchema),
   });
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { mutate, isPending } = useMutation({
     mutationFn: async (data: LoginInput) => {
@@ -50,7 +52,9 @@ export default function LoginForm() {
 
       toast.error('Internal server error');
     },
-    onSuccess: ({ user }) => {
+    onSuccess: (data) => {
+      const { user } = data;
+      queryClient.setQueryData(currentUserQueryOptions.queryKey, data);
       if (!user.isVerified) {
         return router.replace(`/verify-email?email=${encodeURIComponent(user.email)}`);
       }
