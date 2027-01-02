@@ -1,18 +1,11 @@
-import { api } from '@/lib/axios';
-import { MeResponseDTO } from '@repo/shared';
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
+import { getUser } from './get-user';
 
-export async function getUserOnServer(): Promise<MeResponseDTO | null> {
-  try {
-    const cookieStore = await cookies();
-    const response = await api.get<MeResponseDTO>('/api/me', {
-      headers: {
-        Cookie: cookieStore.toString(),
-      },
-    });
-
-    return response.data;
-  } catch {
-    return null;
-  }
+export async function getUserOnServer() {
+  // Partial prefetches can read cookies. Wait for a real request before fetching
+  // the profile and letting TanStack Query timestamp the hydrated session.
+  await connection();
+  const token = (await cookies()).get('accessToken')?.value;
+  return token ? getUser(token) : null;
 }

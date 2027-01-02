@@ -3,7 +3,7 @@ import { getUser } from '../api/get-user';
 
 export const currentUserQueryOptions = queryOptions({
   queryKey: ['auth', 'me'],
-  queryFn: getUser,
+  queryFn: () => getUser(),
   staleTime: 5 * 60 * 1000,
   retry: false,
 });
