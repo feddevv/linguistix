@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import LoginPage from './page';
 
+vi.mock('@/features/auth/guards', () => ({ requireGuest: async () => null }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 
 async function renderPage(error?: string | string[]) {

@@ -11,10 +11,11 @@ import { server } from '@/test/mocks/server';
 import RegisterPage from './page';
 
 const replace = vi.fn();
+vi.mock('@/features/auth/guards', () => ({ requireGuest: async () => null }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 
-function renderPage() {
+async function renderPage() {
   const user = userEvent.setup();
   const requests: Request[] = [];
   function recordRequest({ request }: { request: Request }) {
@@ -24,9 +25,7 @@ function renderPage() {
   onTestFinished(() => server.events.removeListener('request:start', recordRequest));
 
   render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RegisterPage />
-    </QueryClientProvider>,
+    <QueryClientProvider client={new QueryClient()}>{await RegisterPage()}</QueryClientProvider>,
   );
 
   const firstName = screen.getByRole('textbox', { name: 'First name' });
@@ -49,15 +48,15 @@ function renderPage() {
 }
 
 describe('/register', () => {
-  it('offers account creation and links to home and sign-in', () => {
-    renderPage();
+  it('offers account creation and links to home and sign-in', async () => {
+    await renderPage();
     expect(screen.getByRole('heading', { name: 'Create your Linguistix account' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Linguistix home' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
   it('posts normalized details with the default teacher role and opens email verification', async () => {
-    const { signUp, requests } = renderPage();
+    const { signUp, requests } = await renderPage();
     expect(screen.getByRole('radio', { name: 'Teacher' })).toBeChecked();
     await signUp('Ada@Example.COM');
 
@@ -89,7 +88,7 @@ describe('/register', () => {
         ),
       ),
     );
-    const { user, signUp, requests } = renderPage();
+    const { user, signUp, requests } = await renderPage();
     const student = screen.getByRole('radio', { name: 'Student' });
     await user.click(student);
     expect(student).toBeChecked();
@@ -103,7 +102,7 @@ describe('/register', () => {
   });
 
   it('can reveal the confirmation independently of the password', async () => {
-    const { user, password, confirmation } = renderPage();
+    const { user, password, confirmation } = await renderPage();
     await user.type(password, 'secret');
     await user.type(confirmation, 'secret');
     expect(confirmation).toHaveAttribute('type', 'password');
@@ -120,7 +119,7 @@ describe('/register', () => {
   });
 
   it('blocks empty submissions and shows validation feedback for each field', async () => {
-    const { user, submit, requests } = renderPage();
+    const { user, submit, requests } = await renderPage();
     await user.click(submit);
     expect(
       await screen.findByText('First name should be at least 2 characters long'),
@@ -136,7 +135,7 @@ describe('/register', () => {
 
   it('validates trimmed lengths and email format before posting', async () => {
     const { user, firstName, lastName, email, password, confirmation, submit, requests } =
-      renderPage();
+      await renderPage();
     await user.type(firstName, ' A ');
     await user.type(lastName, ' L ');
     await user.type(email, 'ada@example');
@@ -154,7 +153,7 @@ describe('/register', () => {
   });
 
   it('allows submission after correcting a mismatched confirmation', async () => {
-    const { user, signUp, confirmation, requests } = renderPage();
+    const { user, signUp, confirmation, requests } = await renderPage();
     await signUp('ada@example.com', 'different');
     expect(await screen.findByRole('alert')).toHaveTextContent("Passwords don't match");
     expect(requests).toHaveLength(0);
@@ -169,7 +168,7 @@ describe('/register', () => {
 
   it('rejects overlong names, email and passwords before posting', async () => {
     const { user, firstName, lastName, email, password, confirmation, submit, requests } =
-      renderPage();
+      await renderPage();
     for (const field of [firstName, lastName]) {
       await user.click(field);
       await user.paste('a'.repeat(101));
@@ -199,7 +198,7 @@ describe('/register', () => {
         return HttpResponse.json(registerResponse, { status: 201 });
       }),
     );
-    const { user, signUp, submit, requests } = renderPage();
+    const { user, signUp, submit, requests } = await renderPage();
     try {
       await signUp();
       await waitFor(() => expect(submit).toBeDisabled());
@@ -224,7 +223,7 @@ describe('/register', () => {
         { once: true },
       ),
     );
-    const { user, signUp, email, submit, requests } = renderPage();
+    const { user, signUp, email, submit, requests } = await renderPage();
     await signUp('taken@example.com');
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'User with this email already exists',
@@ -272,7 +271,7 @@ describe('/register', () => {
     'reports a %s and keeps the form available for retry',
     async (_, respond, message) => {
       server.use(http.post(registerUrl, respond));
-      const { signUp, submit, email } = renderPage();
+      const { signUp, submit, email } = await renderPage();
       await signUp();
 
       await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
