@@ -6,15 +6,15 @@ import { Button } from '@/components/ui/button';
 import { features, home, room } from './_home/content';
 import { Features } from './_home/_components/features';
 import { RoomPreview } from './_home/_components/room-preview';
-import { Suspense } from 'react';
+import { ThemeButton } from './_home/_components/theme-button';
 import AuthHydrate from '@/features/auth/components/AuthHydrate';
-import UserMenu from './_home/_components/user-menu';
+import UserMenu, { GuestOnly } from './_home/_components/user-menu';
 
 export const metadata: Metadata = {
   title: 'Home',
 };
 
-export default async function HomePage() {
+export default function HomePage() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b bg-background">
@@ -32,11 +32,12 @@ export default async function HomePage() {
             />
             <span className="max-[400px]:sr-only">{home.brand}</span>
           </Link>
-          <Suspense>
+          <nav aria-label="Primary actions" className="flex items-center gap-2">
+            <ThemeButton />
             <AuthHydrate>
               <UserMenu />
             </AuthHydrate>
-          </Suspense>
+          </nav>
         </div>
       </header>
 
@@ -50,9 +51,13 @@ export default async function HomePage() {
               {home.introduction}
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-1">
-              <Button asChild className="h-10 px-6 text-label-lg">
-                <Link href="/register">{home.create}</Link>
-              </Button>
+              <AuthHydrate>
+                <GuestOnly>
+                  <Button asChild className="h-10 px-6 text-label-lg">
+                    <Link href="/register">{home.create}</Link>
+                  </Button>
+                </GuestOnly>
+              </AuthHydrate>
               <Button asChild variant="outline" className="h-10 px-6 text-label-lg">
                 <a href="#features">{home.learn}</a>
               </Button>
@@ -69,9 +74,13 @@ export default async function HomePage() {
               <h2 className="font-heading text-headline-md text-balance">{home.invitation}</h2>
               <p className="text-body-md text-pretty text-muted-foreground">{home.offer}</p>
             </div>
-            <Button asChild className="h-10 px-6 text-label-lg">
-              <Link href="/register">{home.createFree}</Link>
-            </Button>
+            <AuthHydrate>
+              <GuestOnly>
+                <Button asChild className="h-10 px-6 text-label-lg">
+                  <Link href="/register">{home.createFree}</Link>
+                </Button>
+              </GuestOnly>
+            </AuthHydrate>
           </div>
         </section>
       </main>

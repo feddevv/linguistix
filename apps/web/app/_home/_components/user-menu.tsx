@@ -1,20 +1,30 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { ThemeButton } from './theme-button';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { home } from '../content';
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
 
+export function GuestOnly({ children }: { children: ReactNode }) {
+  const { data, isSuccess } = useCurrentUser();
+  return isSuccess && data === null ? children : null;
+}
+
 export default function UserMenu() {
-  const { data } = useCurrentUser();
-  if (data) {
-    return <p>Profile</p>;
+  const { data, isPending, isError, refetch } = useCurrentUser();
+  if (isPending) return null;
+  if (isError) {
+    return (
+      <Button variant="ghost" className="h-10 text-label-lg" onClick={() => void refetch()}>
+        Retry session check
+      </Button>
+    );
   }
+  if (data) return <p>Profile</p>;
 
   return (
-    <nav aria-label="Primary actions" className="flex items-center gap-2">
-      <ThemeButton />
+    <>
       <Button
         asChild
         variant="ghost"
@@ -25,6 +35,6 @@ export default function UserMenu() {
       <Button asChild className="h-10 px-3 text-label-lg sm:px-6">
         <Link href="/register">{home.register}</Link>
       </Button>
-    </nav>
+    </>
   );
 }

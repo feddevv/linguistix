@@ -1,14 +1,23 @@
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
-import { ReactNode } from 'react';
+import { cache, type ReactNode, Suspense } from 'react';
 import { currentUserQueryOptions } from '../config/queries';
 import { getUserOnServer } from '../api/get-user-on-server';
 
-export default async function AuthHydrate({ children }: { children: ReactNode }) {
+const getAuthState = cache(async () => {
+  const user = await getUserOnServer();
   const queryClient = new QueryClient();
-  await queryClient.query({
-    ...currentUserQueryOptions,
-    queryFn: getUserOnServer,
-  });
+  queryClient.setQueryData(currentUserQueryOptions.queryKey, user);
+  return dehydrate(queryClient);
+});
 
-  return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBoundary>;
+async function AuthState({ children }: { children: ReactNode }) {
+  return <HydrationBoundary state={await getAuthState()}>{children}</HydrationBoundary>;
+}
+
+export default function AuthHydrate({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={null}>
+      <AuthState>{children}</AuthState>
+    </Suspense>
+  );
 }
