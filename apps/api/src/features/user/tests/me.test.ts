@@ -78,6 +78,27 @@ describe('GET /api/me', () => {
     });
   });
 
+  describe('rate limits', () => {
+    it('isolates verified users from each other and the shared IP quota', async () => {
+      const first = await loginAs(await seedUser());
+      const second = await loginAs(await seedUser({ email: 'second@example.com' }));
+
+      for (let i = 0; i < 100; i++) await getMe(first.accessToken).expect(200);
+      const limited = await getMe(first.accessToken).expect(429);
+      expect(limited.body.errorCode).toBe('REQUEST_LIMIT');
+      await getMe(second.accessToken).expect(200);
+      await getMe().expect(401);
+    });
+
+    it('counts invalid and missing tokens against the same IP limit', async () => {
+      const { accessToken } = await loginAs(await seedUser());
+      await clearThrottling();
+      for (let i = 0; i < 100; i++) await getMe(`invalid-${i}`).expect(401);
+      await getMe().expect(429);
+      await getMe(accessToken).expect(200);
+    });
+  });
+
   describe('authentication', () => {
     it('rejects a missing access token', async () => {
       const res = await getMe().expect(401);

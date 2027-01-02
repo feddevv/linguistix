@@ -77,7 +77,7 @@ A 429 response uses `REQUEST_LIMIT` or `COOLDOWN`. Cooldown responses include `r
 
 ### Rate limiting
 
-The API trusts one proxy hop. The [global limiter](src/app.ts) allows 100 requests per minute per client IP (`rl:global:`). The [auth limiters](src/features/auth/auth.limiters.ts) count each IP and endpoint separately after validation.
+The API trusts one proxy hop. The [global limiter](src/app.ts) allows 100 requests per minute per client IP (`rl:global:`). Authenticated `GET /api/me` requests use a separate quota of 100 requests per minute per verified user ID (`rl:global:me:`). The [auth limiters](src/features/auth/auth.limiters.ts) count each IP and endpoint separately after validation.
 
 | Limit             | Routes under `/api/auth`                                                     | Redis prefix |
 | ----------------- | ---------------------------------------------------------------------------- | ------------ |
