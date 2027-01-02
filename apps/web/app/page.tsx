@@ -4,9 +4,11 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { features, home, room } from './_home/content';
-import { Features } from './_home/features';
-import { RoomPreview } from './_home/room-preview';
-import { ThemeButton } from './_home/theme-button';
+import { Features } from './_home/_components/features';
+import { RoomPreview } from './_home/_components/room-preview';
+import { Suspense } from 'react';
+import AuthHydrate from '@/features/auth/components/AuthHydrate';
+import UserMenu from './_home/_components/user-menu';
 
 export const metadata: Metadata = {
   title: 'Home',
@@ -30,19 +32,11 @@ export default function HomePage() {
             />
             <span className="max-[400px]:sr-only">{home.brand}</span>
           </Link>
-          <nav aria-label="Primary actions" className="flex items-center gap-2">
-            <ThemeButton />
-            <Button
-              asChild
-              variant="ghost"
-              className="h-9 px-2 text-label-lg text-muted-foreground sm:px-4"
-            >
-              <Link href="/login">{home.login}</Link>
-            </Button>
-            <Button asChild className="h-10 px-3 text-label-lg sm:px-6">
-              <Link href="/register">{home.register}</Link>
-            </Button>
-          </nav>
+          <Suspense>
+            <AuthHydrate>
+              <UserMenu />
+            </AuthHydrate>
+          </Suspense>
         </div>
       </header>
 

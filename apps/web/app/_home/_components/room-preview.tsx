@@ -2,7 +2,7 @@ import { DoorOpen, Video } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import type { room } from './content';
+import type { room } from '../content';
 import { StatusBadge } from './status-badge';
 
 interface RoomPreviewProps {

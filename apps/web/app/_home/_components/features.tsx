@@ -1,7 +1,7 @@
 import { BellRing, CalendarClock, FolderOpen, ListChecks, type LucideIcon } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
-import type { features } from './content';
+import type { features } from '../content';
 import { StatusBadge } from './status-badge';
 
 interface FeatureHeadingProps {
