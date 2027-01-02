@@ -7,12 +7,15 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import RegisterForm from './register-form';
 import { Metadata } from 'next';
+import { requireGuest } from '@/features/auth/guards';
 
 export const metadata: Metadata = {
   title: 'Sign Up',
 };
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  await requireGuest();
+
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <div className="flex flex-col items-center gap-2 text-center">

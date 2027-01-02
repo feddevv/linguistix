@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: 'Home',
 };
 
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b bg-background">
