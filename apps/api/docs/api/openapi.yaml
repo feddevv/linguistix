@@ -141,6 +141,8 @@ tags:
     description: Setting a new password through an emailed link
   - name: Google OAuth
     description: Sign-in with a Google account
+  - name: User
+    description: The signed-in user's profile
   - name: Rooms
     description: Classrooms owned by a teacher, with their members
 
@@ -780,6 +782,29 @@ paths:
           $ref: '#/components/responses/ResetPasswordUserNotFound'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/me:
+    get:
+      tags: [User]
+      operationId: getMe
+      security:
+        - accessTokenCookie: []
+      summary: Get my profile
+      description: |
+        Returns the latest account details for the signed-in user, including
+        changes made since login. Available to users with or without a role.
+        This request leaves the session cookies unchanged.
+      responses:
+        '200':
+          $ref: '#/components/responses/GetMeSuccess'
+        '401':
+          $ref: '#/components/responses/AccessUnauthorized'
+        '404':
+          $ref: '#/components/responses/GetMeUserNotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -1765,6 +1790,36 @@ components:
       example: 42
 
   responses:
+    GetMeSuccess:
+      description: The signed-in user's current profile.
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            enum: [no-store]
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LoginResponse'
+          example:
+            user:
+              id: 0199c4a2-7e3b-7a51-9d2f-3b8e6c1a4f09
+              firstName: Grace
+              lastName: Hopper
+              email: grace@example.com
+              role: teacher
+              isVerified: true
+
+    GetMeUserNotFound:
+      description: The account identified by the access token no longer exists.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: USER_NOT_FOUND
+            message: User doesn't exist
+
     ListRoomsSuccess:
       description: The user's rooms. No cookies are set.
       content:
